@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Copilot Retrieval API 図解ページ（非公式）</title>
+<meta name="description" content="Microsoft Copilot Retrieval API（Microsoft 365 の文書を AI 向けに検索する API）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（VictoriaMetrics）と同じ部品。図の色は、緑＝通る・返る、赤茶＝止まる（対応していない）、
+   琥珀＝注意（意図より広く探す）、灰の点線＝この図では扱わない。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --off:#9AA3B5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --off:#6B7690;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+.nb{display:inline-block}
+
+/* 見出しの帯。線画は、重なった文書から、検索の虫めがねを通って、短い抜粋が出てくる様子（文字は置かない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(36px,7vw,72px);line-height:1.1;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.docline{display:block;width:100%;height:64px}
+.docline .wire{fill:none;stroke:#5B6A8C;stroke-width:2}
+.docline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* RAG の中での位置づけの図 */
+.placing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.placing svg{width:100%;height:auto;display:block}
+.placing .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:14px}
+.t-small{fill:var(--sub);font-family:var(--body);font-weight:500;font-size:12px}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図 */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:12px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled::before{content:none}
+.route{display:grid;grid-template-columns:minmax(0,.9fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:6px;align-items:stretch}
+.hop{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hop .ss{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.06em}
+.hop b{font-size:15px;line-height:1.5}
+.hop p{font-size:14px;line-height:1.7}
+.hop.go{border-color:var(--go);background:var(--go-soft)}
+.hop.stop{border-color:var(--stop);background:var(--stop-soft)}
+.hop.warn{border-color:var(--warn);background:var(--warn-soft)}
+.hop.na{border-style:dashed;border-color:var(--off)}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:28px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.arrow.dim{opacity:.25}
+.caution{border:2px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.caution b{color:var(--warn-text)}
+.status{font-size:15px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.g{background:var(--go)} .legend i.s{background:var(--stop)} .legend i.w{background:var(--warn)} .legend i.z{border:2px dashed var(--off)}
+
+/* 呼び出しの中身・制限のカード */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.fc{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fc b{font-size:15px}
+.fc span{font-size:14px;color:var(--sub);line-height:1.7}
+h3.sub-h{font-size:20px}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・関連のカード */
+.decide,.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.alt{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.alt b{font-family:var(--display);font-size:18px}
+.alt p{font-size:14px;line-height:1.7}
+
+/* 評価（推移の年表。矢印は使わない。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+.related{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .placing,.two,.terms{grid-template-columns:minmax(0,1fr)}
+  .pair,.route{grid-template-columns:minmax(0,1fr)}
+  .to svg,.arrow svg{transform:rotate(90deg)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="microsoft-copilot-retrieval-api.html">Microsoft Copilot Retrieval API の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>PLATFORMS</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1><span class="nb">Microsoft Copilot</span> <span class="nb">Retrieval API</span></h1>
+    <p class="name-hint">名前の手がかり: <span>Copilot</span> 副操縦士（Microsoft の AI の助手の製品名） ＋ <span>Retrieval</span> 取り出すこと ＋ <span>API</span></p>
+    <p class="lead">SharePoint・OneDrive・Copilot コネクタにある社内の文書から、質問に関係するテキストの抜粋を返す API。Microsoft Graph の <code>/copilot/retrieval</code> という入口から呼び出す</p>
+    <svg class="docline" viewBox="0 0 960 64" preserveAspectRatio="xMidYMid meet" role="img" aria-label="重なった文書から、検索の虫めがねを通って、短い抜粋が出てくる絵">
+      <rect class="shape" x="120" y="8" width="36" height="46" rx="3"/>
+      <rect class="shape" x="130" y="14" width="36" height="46" rx="3"/>
+      <path class="wire" d="M166 34 H440"/>
+      <circle class="shape" cx="466" cy="30" r="18"/>
+      <path class="shape" d="M479 43 L492 56"/>
+      <path class="wire" d="M492 34 H700"/>
+      <path class="shape" d="M720 18 H800 M720 32 H780 M720 46 H810"/>
+      <circle r="5" fill="#F4F6FA" cy="34">
+        <animate attributeName="cx" dur="4s" repeatCount="indefinite" values="166;440;492;700" keyTimes="0;0.45;0.6;1"/>
+      </circle>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-place">
+    <div class="placing">
+      <svg viewBox="0 0 400 280" role="img" aria-label="自分で作るアプリが、質問を Retrieval API に送り、Retrieval API は Microsoft 365 の側にある既存の索引で探して、抜粋をアプリに返す。アプリはその抜粋を LLM に渡して答えを作らせる。点線の枠の中が Microsoft 365 の側">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--sub)"/></marker>
+        </defs>
+        <rect x="170" y="40" width="210" height="228" rx="12" fill="none" stroke="var(--sub)" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="275" y="64" text-anchor="middle" class="t-small">Microsoft 365 の側</text>
+        <rect x="20" y="100" width="100" height="56" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="70" y="125" text-anchor="middle" class="t-plain">アプリ</text>
+        <text x="70" y="144" text-anchor="middle" class="t-small">自分で作る</text>
+        <rect x="190" y="100" width="170" height="56" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
+        <text x="275" y="125" text-anchor="middle" class="t-plain">Retrieval API</text>
+        <text x="275" y="144" text-anchor="middle" class="t-small">権限の範囲で探す</text>
+        <rect x="190" y="196" width="170" height="56" rx="8" fill="var(--bg)" stroke="var(--sub)" stroke-width="1.5"/>
+        <text x="275" y="221" text-anchor="middle" class="t-plain">既存の索引</text>
+        <text x="275" y="240" text-anchor="middle" class="t-small">SharePoint ほか</text>
+        <rect x="20" y="196" width="100" height="56" rx="8" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="70" y="221" text-anchor="middle" class="t-plain">LLM</text>
+        <text x="70" y="240" text-anchor="middle" class="t-small">答えを作る</text>
+        <path d="M120 116 H188" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="152" y="108" text-anchor="middle" class="t-small">質問</text>
+        <path d="M190 142 H122" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="152" y="172" text-anchor="middle" class="t-small">抜粋</text>
+        <path d="M275 156 V194" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M70 156 V194" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#ah)"/>
+        <circle r="5" fill="var(--sub)">
+          <animateMotion dur="5s" repeatCount="indefinite" begin="-0.3s" path="M120 116 H190 M275 156 V196 M190 142 H120 M70 156 V196"/>
+        </circle>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow" id="s-place">言い換えると（筆者の見立て）</div>
+        <p class="big">RAG の「検索」の部分を、Microsoft 365 にすでにある索引に任せる</p>
+        <p>RAG は、検索で取り出した文書を AI に渡して答えさせる方法です。自分で作るアプリやエージェントは、返ってきた抜粋を LLM への指示に入れて答えを作らせます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">3つの課題と、Retrieval API の答え</h2>
+    <p class="lead-note">社内の文書を使う RAG を自分で作るときの課題と、その答えを対で並べています。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>文書を集めて区切り、索引を作り、更新のたびに作り直す仕組みを持つ必要がある</h3></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Retrieval API の答え</span><h3>Microsoft 365 にすでにある索引を使う</h3><p>Microsoft 365 がすでに持っているセマンティックインデックスを使うので、区切り方・索引・同期は Microsoft 側が受け持つ。公式は、別のデータの流れを保守する必要が無くなるとしている。ただし、新しく足した文書が索引に入るのは、1日ごとの更新のとき（サイトの権限の継承によって2人以上が見られる SharePoint のサイトの場合）。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>「その人が見てよい文書か」の権限を、検索結果に反映する必要がある</h3></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Retrieval API の答え</span><h3>呼び出した利用者が見られる文書だけを返す</h3><p>権限は Microsoft 365 に設定されたものがそのまま使われる。<a href="#s-lab">「試してみる」の図で試せます</a>。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題3</span><h3>文書を別の置き場へ複製するため、情報の管理に気を使う</h3><p>（筆者の見立て）</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Retrieval API の答え</span><h3>文書は元の場所に置いたまま、関係する抜粋を返す</h3><p>公式は、データを外へ出したり複製したりしなくてよいことを利点に挙げている。ただし、返った抜粋は自分のアプリと LLM に渡るので、その先の扱いは自分たちで決める必要がある（筆者の見立て）。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 1回の検索は、どう通り、何が返るか</h2>
+    <p class="hint">課題2への答えと、注意点を確かめる図です。アクセス許可の種類・呼び出す利用者・絞り込みの条件を選ぶと、1回の呼び出しの通り道と、返るものが変わります。文書 X（SharePoint のサイトにある .docx の文書）と質問は、説明のための例です（筆者の整理）。矢印は、呼び出しの段階の順を表します（返るものは、Retrieval API からアプリへ戻ります）。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <div>
+        <span class="ctrl-lbl">アプリのアクセス許可の種類</span>
+        <div class="toggles" role="group" aria-label="アプリのアクセス許可の種類">
+          <button type="button" class="btn" data-p="del" aria-pressed="true">委任（利用者の代わりに呼ぶ）</button>
+          <button type="button" class="btn" data-p="app" aria-pressed="false">アプリ専用（利用者を介さない）</button>
+        </div>
+      </div>
+      <div>
+        <span class="ctrl-lbl">呼び出す利用者</span>
+        <div class="toggles" role="group" aria-label="呼び出す利用者">
+          <button type="button" class="btn" data-u="can" aria-pressed="true">文書 X を見られる人</button>
+          <button type="button" class="btn" data-u="cannot" aria-pressed="false">文書 X を見られない人</button>
+        </div>
+      </div>
+      <div>
+        <span class="ctrl-lbl">絞り込みの条件（filterExpression の KQL）</span>
+        <div class="toggles" role="group" aria-label="絞り込みの条件">
+          <button type="button" class="btn" data-f="ok" aria-pressed="true">正しく書いた</button>
+          <button type="button" class="btn" data-f="bad" aria-pressed="false">書き間違えた</button>
+        </div>
+      </div>
+      <p class="hint" id="pnote" hidden></p>
+    </div>
+    <div class="route" id="route" hidden>
+      <div class="hop" id="h-app"><span class="ss">アプリ</span><b></b><p></p></div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 28 24"><path d="M2 12h20M16 5l7 7-7 7"/></svg></div>
+      <div class="hop" id="h-api"><span class="ss">Retrieval API</span><b></b><p></p></div>
+      <div class="arrow" id="a-idx" aria-hidden="true"><svg viewBox="0 0 28 24"><path d="M2 12h20M16 5l7 7-7 7"/></svg></div>
+      <div class="hop" id="h-idx"><span class="ss">索引で探す</span><b></b><p></p></div>
+      <div class="arrow" id="a-back" aria-hidden="true"><svg viewBox="0 0 28 24"><path d="M2 12h20M16 5l7 7-7 7"/></svg></div>
+      <div class="hop" id="h-back"><span class="ss">アプリに返るもの</span><b></b><p></p></div>
+    </div>
+    <p class="caution" id="caution" hidden><b>注意</b>: <span id="caution-t"></span></p>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: Retrieval API は、利用者の代わりにアプリが呼ぶ委任されたアクセス許可だけに対応し、アプリ専用のアクセス許可には対応しない。委任で呼ぶと、Microsoft 365 にすでにある索引で探し、呼び出した利用者が見られる文書の抜粋だけを返す。文書 X を見られない人が呼んでも、文書 X は返らない。絞り込みの条件（KQL）を書き間違えても、エラーにならず、絞り込み無しで検索される。権限の範囲は守られるが、意図より広い文書が返ることになる（筆者の見立て）。</p></noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="g"></i>通る・返る</span><span><i class="s"></i>止まる（対応していない）</span><span><i class="w"></i>注意（意図より広く探す）</span><span><i class="z"></i>点線＝この図では扱わない</span></div>
+    <p class="status" id="lstatus" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="s-call">
+    <h2 id="s-call">呼び方・返るもの・使える条件</h2>
+    <p class="lead-note"><code>POST https://graph.microsoft.com/v1.0/copilot/retrieval</code> に送る主な中身と、返るもの、使うための条件です。</p>
+    <div class="feats">
+      <div class="fc"><b>queryString（探したい内容の文）</b><span>1,500字まで。1文の自然な文が勧められている</span></div>
+      <div class="fc"><b>dataSource（検索する場所）</b><span>SharePoint・OneDrive・Copilot コネクタのどれか1つ。1回の呼び出しで混ぜることはできない</span></div>
+      <div class="fc"><b>filterExpression（絞り込み）</b><span>KQL で、作成者・ファイルの種類・更新日時・置き場所などに絞り込む</span></div>
+      <div class="fc"><b>maximumNumberOfResults（件数）</b><span>1〜25。既定では最大25件</span></div>
+    </div>
+    <h3 class="sub-h">返るもの</h3>
+    <p>文書ごとに、URL・関係する部分のテキストの抜粋の一覧（抜粋ごとに関連度のスコア 0〜1）・必要に応じて指定したメタデータが返る。API リファレンスの SharePoint の応答の例には、秘密度のラベル（文書の機密の度合いを示す札）も入っている。結果と抜粋の並び順に意味は無い（関連度の順とは限らない）。アプリは、この抜粋を LLM への指示に入れて答えを作らせる。</p>
+    <h3 class="sub-h">権限・ライセンス・料金</h3>
+    <div class="feats">
+      <div class="fc"><b>アクセス許可</b><span>委任されたアクセス許可だけに対応し、アプリ専用には対応しない。SharePoint と OneDrive には Files.Read.All と Sites.Read.All、Copilot コネクタには ExternalItem.Read.All が要る</span></div>
+      <div class="fc"><b>ライセンスのある人</b><span>Microsoft 365 Copilot のライセンスを持つ利用者は、追加の料金なしで使える</span></div>
+      <div class="fc"><b>ライセンスの無い人（プレビュー）</b><span>従量課金。対象は SharePoint と Copilot コネクタで、OneDrive は対象外。確認日の時点で1回の呼び出しあたり0.10ドル。Azure のサブスクリプションと、テナントに1つ以上の Copilot のライセンスが要る。プレビューのため SLA は無い</span></div>
+    </div>
+    <h3 class="sub-h">主な制限</h3>
+    <div class="feats">
+      <div class="fc"><b>件数の上限</b><span>利用者1人あたり1時間に200件まで</span></div>
+      <div class="fc"><b>テキストだけ</b><span>画像やグラフなど、テキスト以外の内容は対象外。SharePoint・OneDrive では、表の中のテキストは .doc・.docx・.pptx だけが対象</span></div>
+      <div class="fc"><b>意味で探せるファイル</b><span>SharePoint・OneDrive では、意味で探す検索（と、言葉の一致との組み合わせ）が使えるのは .doc・.docx・.pptx・.pdf・.aspx・.one だけ。それ以外は言葉の一致による検索だけ</span></div>
+      <div class="fc"><b>索引の制限</b><span>Microsoft 365 Copilot のセマンティックインデックスの制限をそのまま受ける</span></div>
+      <div class="fc"><b>提供の環境</b><span>グローバルの環境だけ。米国の政府機関向けや中国の環境では使えない</span></div>
+    </div>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: RAG の構成のうち「検索」の部分を、Microsoft 365 の管理された索引に任せる選択肢。自前の索引（ベクトルのデータベースなど）を持つ構成と比べて、作る部品と運用する部品が減る（筆者の見立て）。Thoughtworks も、区切り方・索引・同期・権限の制御を Microsoft 側に任せ、独自の検索の仕組みを保守せずに済む点を評価しています。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>権限の反映を任せられる</b>: 利用者が見られる文書だけが返るので、権限を自前で検索結果に反映する仕組みが要らない</li>
+          <li><b>データを複製しない</b>: 文書は元の場所に置いたまま使える</li>
+          <li><b>索引の運用が要らない</b>: 別のデータの流れを保守しなくてよい。ただし、サイトの権限の継承によって2人以上が見られる SharePoint のサイトに新しく足した文書は、1日ごとの更新で索引に入る。索引に入っている文書を更新したときは、すぐに索引に反映される。足した直後の文書は、まだ返らないことがある（筆者の見立て）</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>Microsoft 365 の中のデータに限られる</b>: 対象は SharePoint・OneDrive・Copilot コネクタだけ。ほかの場所のデータも使うなら、別の検索と組み合わせる必要がある（筆者の見立て）</li>
+          <li><b>検索の中身を調整できない</b>: 区切り方・索引の作り方・順位の付け方は Microsoft が決める（調整できない点は筆者の見立て）。結果の並び順にも意味が無いため、公式は件数を絞らず、返った抜粋をすべて LLM に渡すことを勧めている</li>
+          <li><b>条件の書き間違いに気づきにくい</b>: KQL の書き方が誤っていても、エラーにならず、絞り込み無しで検索される。権限の範囲は守られるが、意図より広い文書が返ることになる（筆者の見立て）</li>
+          <li><b>利用者として呼ぶ前提</b>: アプリ専用のアクセス許可に対応しないため、夜間の一括処理のような、利用者がいない処理には向かない（向き不向きは筆者の見立て）</li>
+          <li><b>件数の上限</b>: 1人1時間200件の上限は、エージェントが何度も検索する作りでは足りなくなることがある（筆者の見立て）</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える5つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました（筆者の整理）。</p>
+    <div class="decide">
+      <div class="dq"><b>データの置き場所は？</b><p>社内の知識がすでに SharePoint などにまとまっているなら効果が大きい。Thoughtworks も、知識がすでに Microsoft の道具にある場合に特に役立つとしている。</p></div>
+      <div class="dq"><b>ライセンスと費用は？</b><p>使う人が Copilot のライセンスを持っているか。持っていない人が多いなら、従量課金の費用（呼び出し1回ごと）を見積もる。</p></div>
+      <div class="dq"><b>提供の段階は？</b><p>従量課金はプレビューで SLA が無い。本番で頼るなら、段階と条件を確かめる。</p></div>
+      <div class="dq"><b>検索の質をどう確かめるか？</b><p>自分たちの文書と質問で、返る抜粋が足りているかを試す（試し方は筆者の見立て）。Copilot コネクタから取り出すときは、スコアの無い抜粋が返ることもある。</p></div>
+      <div class="dq"><b>情報の管理をどうするか？</b><p>検索の対象から外した SharePoint のサイトは、索引からも外れる。管理者の設定と合わせて対象の範囲を決める。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <div class="alts">
+      <div class="alt"><b>RAG</b><p>この API が支える、検索して答えさせる方法そのもの。Radar のこの項目のページで、関連の項目として挙がっている。</p></div>
+      <div class="alt"><b>自前のベクトル検索</b><p>文書を自分で区切り、ベクトルのデータベースに入れて検索する構成。対象を選ばず、調整も自由だが、索引と権限の運用を自分で持つ（筆者の見立て）。</p></div>
+      <div class="alt"><b>Microsoft Foundry の SharePoint ツール</b><p>従量課金が有効になった、Copilot のライセンスの無い利用者は、Microsoft Foundry（Microsoft の AI 開発の基盤。この説明は筆者の見立て）の SharePoint のツールも従量課金で使える。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>Radar のページの推移には、今回の版だけが載っている（新規か移動かは明記なし）</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、Microsoft 365 の文書から RAG 用の抜粋を、利用者の権限を守ったまま取り出せる手間の少ない API として Trial に置き、採用して良い経験を得たと述べています。主な利点は、索引・同期・権限の制御を任せられ、独自の検索の仕組みを保守せずに社内の知識を使うエージェントを作れることです。</p>
+      </div>
+    </div>
+    <p class="related">Radar のこの項目のページの関連の項目: RAG（2024年10月の版の Techniques・Adopt）</p>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>RAG</summary><p class="etym"><span class="w">RAG</span> ＝ Retrieval-Augmented Generation（検索で補った生成）</p><p>質問に関係する文書を検索で取り出し、それを AI に渡して答えさせる方法。</p></details>
+      <details><summary>LLM</summary><p class="etym"><span class="w">LLM</span> ＝ Large Language Model（大規模言語モデル）</p><p>大量の文章で学習し、文章を生成する AI モデル。</p></details>
+      <details><summary>Microsoft Graph</summary><p class="etym"><span class="w">graph</span> ＝ 点と線でつながりを表した図</p><p>Microsoft 365 のメール・予定・ファイルなどのデータを、共通の形で読み書きするための API。</p></details>
+      <details><summary>SharePoint・OneDrive</summary><p class="etym"><span class="w">share</span> ＝ 共有する ／ <span class="w">point</span> ＝ 地点 ／ <span class="w">one</span> ＝ 1つの ／ <span class="w">drive</span> ＝ 記憶装置</p><p>Microsoft 365 の文書の置き場。SharePoint は組織やチームの共有用、OneDrive は個人用。</p></details>
+      <details><summary>Copilot コネクタ</summary><p class="etym"><span class="w">connector</span> ＝ つなぐもの</p><p>Microsoft 365 の外にあるデータを取り込み、Microsoft 365 の検索や Copilot から使えるようにする仕組み。</p></details>
+      <details><summary>テナント</summary><p class="etym"><span class="w">tenant</span> ＝ 借り主・入居者</p><p>クラウドのサービスを契約した組織ごとの区画。利用者・データ・設定は区画ごとに分かれる。</p></details>
+      <details><summary>チャンク化</summary><p class="etym"><span class="w">chunk</span> ＝ かたまり・ひと切れ</p><p>長い文書を、検索や AI に渡しやすい大きさの断片に区切ること。</p></details>
+      <details><summary>セマンティックインデックス</summary><p class="etym"><span class="w">semantic</span> ＝ 意味の ／ <span class="w">index</span> ＝ 索引</p><p>言葉の一致だけでなく、意味の近さで探せるようにした検索の索引。</p></details>
+      <details><summary>KQL</summary><p class="etym"><span class="w">KQL</span> ＝ Keyword Query Language（キーワードで問い合わせる言語）</p><p>Microsoft の検索で、作成者や日付などの条件を組み合わせて書くための書き方。</p></details>
+      <details><summary>秘密度のラベル</summary><p class="etym"><span class="w">sensitivity label</span> ＝ 機密の度合いの札</p><p>文書に付けて、機密の度合いと、それに応じた保護の設定を示す札。</p></details>
+      <details><summary>委任されたアクセス許可</summary><p class="etym"><span class="w">delegated permission</span> ＝ 任された許可</p><p>アプリが、ログインしている利用者の代わりに、その人の権限の範囲でデータを読む方式。</p></details>
+      <details><summary>アプリ専用のアクセス許可</summary><p class="etym"><span class="w">application permission</span> ＝ アプリケーションの許可</p><p>利用者を介さず、アプリ自身の権限でデータを読む方式。夜間の処理などで使う。</p></details>
+      <details><summary>SLA</summary><p class="etym"><span class="w">SLA</span> ＝ Service Level Agreement（サービスの水準の合意）</p><p>提供する側が約束する稼働率などの水準。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="microsoft-copilot-retrieval-api.html">Microsoft Copilot Retrieval API の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-11-28。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/platforms/microsoft-copilot-retrieval-api">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 例の中身は詳しい解説の第3節・第4節による。文書 X と質問は説明のための例
+  var NA='この図では扱わない';
+  var p='del', u='can', f='ok';
+  var pb=document.querySelectorAll('#lctrl [data-p]'), ub=document.querySelectorAll('#lctrl [data-u]'), fb=document.querySelectorAll('#lctrl [data-f]');
+  function press(list,attr,val){ for(var i=0;i<list.length;i++){ list[i].setAttribute('aria-pressed',String(list[i].getAttribute(attr)===val)); } }
+  function hop(id,cls,title,text){ var e=document.getElementById(id); e.className='hop'+(cls?' '+cls:''); e.querySelector('b').textContent=title; e.querySelector('p').textContent=text; }
+  function label(list,attr,val){ for(var i=0;i<list.length;i++){ if(list[i].getAttribute(attr)===val) return list[i].textContent; } return ''; }
+  function render(){
+    press(pb,'data-p',p);
+    var used=(p==='del');
+    for(var i=0;i<ub.length;i++){ ub[i].disabled=!used; } for(var j=0;j<fb.length;j++){ fb[j].disabled=!used; }
+    if(used){ press(ub,'data-u',u); press(fb,'data-f',f); }
+    else{ for(var a=0;a<ub.length;a++){ ub[a].removeAttribute('aria-pressed'); } for(var b=0;b<fb.length;b++){ fb[b].removeAttribute('aria-pressed'); } }
+    var note=document.getElementById('pnote'); note.hidden=used;
+    note.textContent='アプリ専用のアクセス許可には対応していないので、呼び出す利用者と絞り込みの条件は、この例では結果を変えません。';
+    var caution='', msg;
+    document.getElementById('a-idx').className='arrow'+(used?'':' dim');
+    document.getElementById('a-back').className='arrow'+(used?'':' dim');
+    if(!used){
+      hop('h-app','','アプリだけで呼ぶ','利用者を介さず、アプリ自身の権限で呼ぼうとする（夜間の一括処理など）。');
+      hop('h-api','stop','対応していない','Retrieval API は、アプリ専用のアクセス許可に対応していない。');
+      hop('h-idx','na',NA,NA);
+      hop('h-back','na',NA,NA);
+      msg='利用者として呼ぶ前提の API です。利用者がいない処理には向きません（向き不向きは筆者の見立て）。';
+    }else{
+      hop('h-app','go','利用者の代わりに呼ぶ','質問の文（例: 出張の精算の締め日は？）と、検索する場所（この例では SharePoint）を送る。');
+      hop('h-api','go','利用者として呼ばれる','委任されたアクセス許可に対応している。返るのは、呼び出した利用者が見られる文書だけ。');
+      if(f==='ok'){
+        hop('h-idx','go','条件で絞り込んで探す','Microsoft 365 にすでにある索引で、KQL の条件（作成者・ファイルの種類・更新日時・置き場所など）に絞り込んで探す。文書は元の場所のまま。');
+      }else{
+        hop('h-idx','warn','絞り込み無しで探す','KQL の書き方が誤っていても、エラーにならず、絞り込み無しで検索される。');
+        caution='権限の範囲は守られますが、意図より広い文書が返ることになります（筆者の見立て）。エラーにならないので、書き間違いに気づきにくくなります。';
+      }
+      var wide=(f==='bad')?'絞り込みが効いていないので、絞り込みで外すつもりだった文書も、この利用者が見られれば返りうる（筆者の見立て）。':'';
+      if(u==='can'){
+        hop('h-back','go','文書 X の抜粋も返りうる','文書ごとに、URL と関係する部分の抜粋（抜粋ごとに関連度のスコア 0〜1）。並び順に意味は無い。文書 X は、この利用者が見られるので、'+(f==='ok'?'質問に関係し、絞り込みの条件に合えば、結果に入りうる。':'質問に関係すれば、結果に入りうる。')+wide);
+        msg='課題2への答えです。呼び出した利用者が見られる文書だけが返ります。アプリは、返った抜粋を LLM への指示に入れて答えを作らせます。';
+      }else{
+        hop('h-back','go','見られる文書だけが返る（X は含まれない）','返るのは、この利用者が見られる文書の抜粋だけ。文書 X は、この利用者が見られないので、質問に関係していても返らない。'+wide);
+        msg='課題2への答えです。権限を自前で検索結果に反映しなくても、Microsoft 365 に設定された権限がそのまま使われます。';
+      }
+    }
+    var c=document.getElementById('caution'); c.hidden=!caution; document.getElementById('caution-t').textContent=caution;
+    function txt(id){ var e=document.getElementById(id), t=e.querySelector('b').textContent, q=e.querySelector('p').textContent; return e.querySelector('.ss').textContent+': '+t+'。'+(q===t?'':q); }
+    var sel=label(pb,'data-p',p)+(used?'・'+label(ub,'data-u',u)+'・絞り込みの条件 '+label(fb,'data-f',f):'')+'。';
+    document.getElementById('lstatus').textContent=sel+(note.hidden?'':' '+note.textContent)+' '+txt('h-app')+' '+txt('h-api')+' '+txt('h-idx')+' '+txt('h-back')+(caution?' 注意: '+caution:'')+' '+msg;
+  }
+  function bind(list,fn){ for(var i=0;i<list.length;i++){ list[i].addEventListener('click',fn); } }
+  bind(pb,function(e){ p=e.currentTarget.getAttribute('data-p'); render(); });
+  bind(ub,function(e){ u=e.currentTarget.getAttribute('data-u'); render(); });
+  bind(fb,function(e){ f=e.currentTarget.getAttribute('data-f'); render(); });
+  ['lctrl','route','llegend','lstatus'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+
+  // 動きを減らす設定のときは、見出しと位置づけの図の動きを止める
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ var svgs=document.querySelectorAll('.placing svg, .docline'); for(var k=0;k<svgs.length;k++){ svgs[k].setCurrentTime(0); svgs[k].pauseAnimations(); } }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -79,7 +79,7 @@
 | KServe | [図と動きで見る](platforms/kserve-intro.html) | [Markdown](platforms/kserve.md) | Platforms | Trial | 下書き |
 | LibreChat | [図と動きで見る](platforms/librechat-intro.html) | [Markdown](platforms/librechat.md) | Platforms | Trial | 下書き |
 | LiteLLM | [図と動きで見る](platforms/litellm-intro.html) | [Markdown](platforms/litellm.md) | Platforms | Trial | 下書き |
-| Microsoft Copilot Retrieval API | — | [Markdown](platforms/microsoft-copilot-retrieval-api.md) | Platforms | Trial | 下書き |
+| Microsoft Copilot Retrieval API | [図と動きで見る](platforms/microsoft-copilot-retrieval-api-intro.html) | [Markdown](platforms/microsoft-copilot-retrieval-api.md) | Platforms | Trial | 下書き |
 | Restate | — | [Markdown](platforms/restate.md) | Platforms | Trial | 下書き |
 | Talos Linux | — | [Markdown](platforms/talos-linux.md) | Platforms | Trial | 下書き |
 | Temporal | — | [Markdown](platforms/temporal.md) | Platforms | Trial | 下書き |
