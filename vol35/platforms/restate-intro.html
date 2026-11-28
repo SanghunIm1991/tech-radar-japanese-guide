@@ -203,10 +203,10 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
         <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.17;0.18;1"/>
       </path>
       <path class="shape" d="M468 32 L477 41 L494 23" opacity="0">
-        <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.66;0.67;1"/>
+        <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.61;0.62;1"/>
       </path>
       <path class="shape" d="M688 32 L697 41 L714 23" opacity="0">
-        <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.86;0.87;1"/>
+        <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.85;0.86;1"/>
       </path>
       <circle r="5" fill="#F4F6FA" cy="32">
         <animate attributeName="cx" dur="5s" repeatCount="indefinite" values="120;370;370;840" keyTimes="0;0.3;0.5;1"/>
@@ -267,7 +267,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
         <div class="ans"><span class="lbl">Restate の答え</span><h3>記録を再生して、済んだ段階を飛ばしながら残りを続ける</h3><p>各段階とその結果をジャーナルに記録し、障害のあとは記録を再生して、済んだ段階を飛ばしながら残りを続ける。途中で取り消したいときのために、Restate の文書は、取り消しの処理を組で書く Saga を、Basic Service の用途の1つに挙げている。<a href="#s-lab">「試してみる」の図で試せます</a>。</p></div>
       </div>
       <div class="pair">
-        <div class="q"><span class="qno">課題2</span><h3>落ちても正しく続けるための仕組みを、サービスごとに自前で作り込むことが多い</h3><p>再試行の仕組み、進み具合を覚える表、二重の実行を防ぐ仕組み（筆者の見立て）。</p></div>
+        <div class="q"><span class="qno">課題2</span><h3>落ちても正しく続けるための仕組みを、サービスごとに自前で作り込むことが多かった（筆者の見立て）</h3><p>再試行の仕組み、進み具合を覚える表、二重の実行を防ぐ仕組み。</p></div>
         <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
         <div class="ans"><span class="lbl">Restate の答え</span><h3>3つの仕組みを、基盤の側に寄せる</h3>
           <ul>
@@ -471,8 +471,8 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
       r1=[['crash','呼び出した直後に落ちる','結果はまだ記録されていない'],['none','まだ',''],['none','まだ','']];
       r2=[['again','繰り返される余地がある','記録が無いので、再生では飛ばせない（筆者の見立て）'],['done','実行して記録した',''],['done','実行して記録した','']];
       r2h='再試行（ジャーナルを再生）';
-      jl=['支払い: 結果を記録（再試行。1回めの呼び出しと二重になった余地がある。筆者の見立て）','在庫の引き当て: 結果を記録（再試行）','確認のメール: 結果を記録（再試行）'];
-      jnote='1回めの支払いの結果は、記録の前に落ちたので残っていない。';
+      jl=['支払い: 結果を記録（再試行）','在庫の引き当て: 結果を記録（再試行）','確認のメール: 結果を記録（再試行）'];
+      jnote='1回めの支払いの結果は、記録の前に落ちたので残っていない。再試行の呼び出しと二重になった余地がある（筆者の見立て）。';
       caution='外部の API を呼んだ直後で記録の前に落ちると、その呼び出しが繰り返される余地が残ると考えられます。相手の側でも冪等キーなどで重複を防ぐのが安全です（筆者の見立て）。';
       msg='課題2の「二重の実行」への答えの限界です。ctx.run で包んだ副作用は、結果がジャーナルに残り、再試行の時に繰り返されません。ただし、記録の前に落ちた分は繰り返される余地が残ります（筆者の見立て）。';
     }
@@ -502,7 +502,11 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
 
   // 動きを減らす設定のときは、見出しとたとえの絵の動きを止める
   try{
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ var svgs=document.querySelectorAll('.metaphor svg, .stampline'); for(var k=0;k<svgs.length;k++){ svgs[k].setCurrentTime(0); svgs[k].pauseAnimations(); } }
+    // 見出しの線画は、1つめの印が出て点が途切れの位置で止まっている時刻（2秒＝0.4）で止める。たとえの絵は時刻0（支払いの判子だけ）で止める
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var mt=document.querySelector('.metaphor svg'); if(mt){ mt.setCurrentTime(0); mt.pauseAnimations(); }
+      var sl=document.querySelector('.stampline'); if(sl){ sl.setCurrentTime(2); sl.pauseAnimations(); }
+    }
   }catch(e){}
 })();
 </script>
