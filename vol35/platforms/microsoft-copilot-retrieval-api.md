@@ -59,7 +59,7 @@ Retrieval API は、Microsoft 365 がすでに持っている索引を使い、�
 
 ### 3.6 第2節の課題への答え
 
-- **文書を集めて区切り、索引を作り、更新のたびに作り直す仕組みを持つ必要がある**: Microsoft 365 がすでに持っているセマンティックインデックスを使うので、区切り方・索引・同期は Microsoft 側が受け持ちます。公式は、別のデータの流れを保守する必要が無くなるとしています（[Retrieval API の概要](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/overview)）。ただし、サイトの権限の継承によって2人以上が見られる SharePoint のサイトに新しく足した文書が索引に入るのは、1日ごとの更新のときです（第4節）
+- **文書を集めて区切り、索引を作り、更新のたびに作り直す仕組みを持つ必要がある**: Microsoft 365 がすでに持っているセマンティックインデックスを使うので、区切り方・索引・同期は Microsoft 側が受け持ちます。公式は、別のデータの流れを保守する必要が無くなるとしています（[Retrieval API の概要](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/overview)）。ただし、サイトの権限の継承によって2人以上が見られる SharePoint のサイトに新しく足した文書が索引に入るのは、1日ごとの更新のときです（第4節、[セマンティックインデックス](https://learn.microsoft.com/en-us/microsoftsearch/semantic-index-for-copilot)）
 - **「その人が見てよい文書か」の権限を検索結果に反映する必要がある**: 呼び出した利用者が見られる文書だけが返ります。権限は Microsoft 365 に設定されたものがそのまま使われます（[retrieval の API リファレンス](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/copilotroot-retrieval)、[Retrieval API の概要](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/overview)）
 - **文書を別の置き場へ複製するため、情報の管理に気を使う**: 文書は元の場所に置いたまま検索し、返るのは質問に関係する抜粋です。公式は、データを外へ出したり複製したりしなくてよいことを利点に挙げています（[Retrieval API の概要](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/overview)）。ただし、返った抜粋は自分のアプリと LLM に渡るので、その先の扱いは自分たちで決める必要があります（筆者の見立て）
 
