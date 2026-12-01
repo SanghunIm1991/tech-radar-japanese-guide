@@ -8,8 +8,11 @@
 | 象限 | Platforms（アプリケーションを載せて動かす基盤・サービス） |
 | リング | Trial（前の版には無く、再び載った。直前の掲載は2022年3月の版で Assess） |
 | 状態 | 下書き |
+| 図解ページ | [図と動きで見る図解ページ](temporal-intro.html)（この解説の内容を図と動きで見せるページ。サイトで表示。GitHub のリポジトリではソースが表示されます） |
 
 ## 1. 一言でいうと
+
+**名前の手がかり**: Temporal〈英語で「時間の・時間に関する」。名前の由来は確かめていない〉
 
 Temporal は、アプリのコードの**耐久実行（durable execution）**を保証する基盤です。ネットワークの障害やサーバーの停止があっても、ワークフロー（一連の処理の流れ）は止まったところから動き続けます（[Temporal とは](https://docs.temporal.io/temporal)）。
 
@@ -42,14 +45,14 @@ Worker は Task Queue に問い合わせて（ポーリングして）仕事を�
 
 ### 3.3 イベント履歴と再生
 
-Workflow のコードが出す指示（Activity を始める、タイマーを置く、など）は、イベントとして**イベント履歴**に追記されていきます。Worker の手元に状態が残っていないときは、コードを実行し直し、出てくる指示を履歴と照らし合わせながら、元の状態を組み立て直します。これが**再生（リプレイ）**です（[Workflow の実行](https://docs.temporal.io/workflow-execution)）。
+Workflow のコードが出す指示（Activity を始める、タイマーを置く、など）は、イベントとして**イベント履歴**に追記されていきます。Worker の手元に状態が残っていないときは、コードを実行し直し、出てくる指示を履歴と照らし合わせながら、元の状態を組み立て直します。これが**再生（リプレイ）**です（[Workflow の実行](https://docs.temporal.io/workflow-execution)）。このとき、終わった Activity は実行し直さず、イベント履歴に記録された結果を使います（[Workflow の定義](https://docs.temporal.io/workflow-definition)）。
 
 そのため、Workflow のコードは**決定的**でなければなりません。同じ入力なら、同じ順で同じ呼び出しをする必要があります。外部の API・LLM・データベースの呼び出しは Activity に置き、時刻や乱数は SDK の API を使います（[決定性の制約](https://docs.temporal.io/workflow-definition)）。
 
 ### 3.4 再試行・タイムアウト・待ち合わせ
 
 - **再試行**: Activity は既定で、1秒から始めて間隔を2倍ずつ延ばし（間隔の上限は既定で100秒）、回数の上限なく再試行されます。Workflow 自体は既定では再試行されません（[再試行の方針](https://docs.temporal.io/encyclopedia/retry-policies)）。そのため Activity は、何度実行されても困らない冪等な作りにするよう勧められています（[Activity の定義](https://docs.temporal.io/activity-definition)）
-- **タイムアウト**: Activity の1回の試行の上限（Start-To-Close）か、全体の上限（Schedule-To-Close）のどちらかを必ず決めます。止まった処理を早く見つけるための心拍（Heartbeat）もあります（[Activity の失敗の検知](https://docs.temporal.io/encyclopedia/detecting-activity-failures)）
+- **タイムアウト**: Activity の1回の試行の上限（Start-To-Close）か、全体の上限（Schedule-To-Close）のどちらかを必ず決めます。公式は、1回の試行の上限を決めることを強く勧めています。止まった処理を早く見つけるための心拍（Heartbeat）もあります（[Activity の失敗の検知](https://docs.temporal.io/encyclopedia/detecting-activity-failures)）
 - **外とのやりとり**: 非同期に知らせる Signal、状態を問い合わせる Query、同期的に変更を頼む Update があります（[メッセージ](https://docs.temporal.io/sending-messages)）。人の承認を待つ流れは、これで書けます（筆者の見立て）
 - **定期実行**: Schedule で決まった時刻に Workflow を始められます（[Schedule](https://docs.temporal.io/schedule)）
 
@@ -64,6 +67,14 @@ Temporal Server は4つのサービスに分かれます（[Temporal Server](htt
 
 必須の依存先はデータベースだけで、Cassandra・PostgreSQL・MySQL を使えます（SQLite は開発と試験のみ）。検索のための可視化の保存先には、本番では Elasticsearch が勧められています（[永続化](https://docs.temporal.io/temporal-service/persistence)）。
 
+### 3.6 第2節の課題への答え
+
+- **再試行を作り込む**: Activity は既定の再試行の方針で、自動的に再試行されます。間隔や回数は方針の設定で変えられます（[再試行の方針](https://docs.temporal.io/encyclopedia/retry-policies)）
+- **タイムアウトを作り込む**: Activity ごとに、1回の試行の上限か全体の上限を決め、止まった処理は、Activity が心拍（Heartbeat）を送り、その時間切れ（Heartbeat Timeout）を決めていれば、それで早く見つけます（[Activity の失敗の検知](https://docs.temporal.io/encyclopedia/detecting-activity-failures)）
+- **途中の状態の保存を作り込む**: Workflow の進み具合は、Temporal Service がイベント履歴として保存します。障害のあとは、止まったところから再開します（[Temporal とは](https://docs.temporal.io/temporal)）。Temporal Service は仕事を空いている Worker に渡し（[Worker](https://docs.temporal.io/workers)）、手元に状態が無い Worker は、履歴を再生して状態を組み立て直します（[Workflow の実行](https://docs.temporal.io/workflow-execution)）
+- **進み具合の見える化を作り込む**: 実行中の Workflow の状態は Query で問い合わせられ、実行の一覧とイベント履歴は Web UI で見られます（[メッセージ](https://docs.temporal.io/sending-messages)、[Web UI](https://docs.temporal.io/web-ui)）
+- **失敗に備えるコードのほうが多くなる**: 業務の流れはふつうのコードとして書き、上の4つは基盤が引き受けます（[Temporal とは](https://docs.temporal.io/temporal)）。ただし、Workflow のコードを決定的に保つ・版を管理する、という新しい作法が加わります（第4節）
+
 ## 4. アーキテクチャ上の位置づけとトレードオフ
 
 **位置づけ**: 複数のサービスや外部の API にまたがる、長く続く処理の流れを受け持つ、オーケストレーション（指揮役）の層です（筆者の見立て）。
@@ -72,7 +83,7 @@ Temporal Server は4つのサービスに分かれます（[Temporal Server](htt
 
 - **失敗への備えを基盤に任せられる**: 再試行・タイムアウト・状態の保存を、設定と SDK で扱えます（[再試行の方針](https://docs.temporal.io/encyclopedia/retry-policies)、[Activity の失敗の検知](https://docs.temporal.io/encyclopedia/detecting-activity-failures)）
 - **流れがコードとして読める**: 状態の表や設定の図ではなく、ふつうのプログラムの形で流れを書けます（[Workflow の定義](https://docs.temporal.io/workflow-definition)）
-- **言語を選べる**: SDK は Go・Java・Python・TypeScript・.NET・PHP・Ruby・Rust にあります（[料金](https://temporal.io/pricing)）
+- **言語を選べる**: SDK は Go・Java・Python・TypeScript・.NET・Ruby・PHP にあります（[料金](https://temporal.io/pricing)）
 
 **代わりに失うもの・注意点**
 
@@ -84,14 +95,14 @@ Temporal Server は4つのサービスに分かれます（[Temporal Server](htt
 ## 5. 採用を判断するときの観点
 
 - **必要性**: 数秒で終わる処理や、失敗したら最初からやり直せばよい処理には大げさです。何段階にもわたり、途中の状態を失うと困る処理ほど向いています（筆者の見立て）
-- **自前か Temporal Cloud か**: 自前ならサーバーは MIT で無料ですが、上の運用を負います。Temporal Cloud は Workflow・Activity・タイマーなどの「アクション」と保存量に応じた従量制で、確認日の時点では100万アクションあたり50ドルからです（[料金](https://temporal.io/pricing)）
+- **自前か Temporal Cloud か**: 自前ならサーバーは MIT で無料ですが、上の運用を負います。Temporal Cloud は Workflow・Activity・タイマーなどの「アクション」と保存量に応じた従量制で、サポートの料金（基本のプランでは利用額の10%）が加わります。確認日の時点では、プランの枠を超えたアクションは、最初の500万までが100万あたり50ドルで、量が増えると単価が下がります。月額は0ドルからで、Business のプランは月500ドルから（利用額の10%のほうが大きければそちら）です（[料金](https://temporal.io/pricing)）
 - **可用性**: データベースが唯一の必須の依存先なので、その冗長化が全体の可用性を決めます（筆者の見立て）
 - **更新**: 2026年11月の時点で "Latest" のサーバーの版は v1.32.2 です。以前の方式の Worker Versioning の API は v1.33 で取り除かれる予定で、それを含む最後の版は v1.32 です。v1.33 へ上げる前に、今の方式の API へ移る必要があります（[リリース](https://github.com/temporalio/temporal/releases)）
 - **チームの学習**: 決定性と版の管理の考え方を、Workflow を書く全員が身につける必要があります（筆者の見立て）
 
 ## 6. 関連技術・代替技術
 
-- **Restate**: 同じく耐久実行の基盤です。Temporal は Worker が仕事を取りに行く形ですが、Restate はサーバーがサービスへ呼び出しを送る形です（[Restate の解説](restate.md)、[Restate の要求の一生](https://docs.restate.dev/guides/request-lifecycle)、[Worker](https://docs.temporal.io/workers)）
+- **Restate**: 同じく耐久実行の基盤で、同じ版の Platforms の Trial に載っています。Temporal は Worker が仕事を取りに行く形ですが、Restate はサーバーがサービスへ呼び出しを送る形です（[Restate の解説](restate.md)、[Restate の要求の一生](https://docs.restate.dev/guides/request-lifecycle)、[Worker](https://docs.temporal.io/workers)）
 - **Cadence**: Temporal の元になった、Uber 発のワークフローの基盤です（[GitHub: temporalio/temporal](https://github.com/temporalio/temporal)）
 - **Saga パターン**: 複数のサービスにまたがる処理を、段階ごとの処理と取り消しの処理の組で書くやり方です。Temporal の Workflow は、その流れを書く場所になります（筆者の見立て）
 
@@ -112,21 +123,26 @@ Temporal Server は4つのサービスに分かれます（[Temporal Server](htt
 
 ## 9. 確認日
 
-- 内容の確認日: 2026-11-12
-- Radar の評価の確認日: 2026-11-12
+- 内容の確認日: 2026-12-01（2026-11-12 に書き、2026-12-01 に名前の手がかり・課題ごとの答え・元の語を足し、料金・SDK の言語などを改めて、全体を点検し直した）
+- Radar の評価の確認日: 2026-12-01
 
 ## 用語集
 
+用語の説明の冒頭の「元の語」は、覚えるための手がかりとして、元の語（英単語の意味・略語の元の綴り・名前の元になった語）を短く示したものです。
+
 | 用語 | 説明 |
 |---|---|
-| 耐久実行（durable execution） | 処理の進み具合を記録しておき、障害で止まっても記録をもとに続きから再開できるようにする実行のやり方 |
-| ワークフロー | 複数の段階からなる処理の流れ |
-| ポーリング | 相手に「仕事はありますか」と繰り返し問い合わせて、取りに行くやり方 |
-| イベント履歴 | 1つの Workflow の実行で起きた出来事を、追記だけで順に残した記録 |
-| 再生（リプレイ） | 記録を先頭からたどり直して、止まる前の状態を組み立て直すこと |
-| 決定的 | 同じ入力に対して、いつも同じ順で同じ動きをする性質 |
-| 冪等（べきとう） | 同じ操作を何回行っても、1回だけ行ったときと結果が変わらない性質。再試行される Activity に求められる |
-| シャード | データや仕事を分けて受け持たせるときの、1つ1つの分け前 |
-| オーケストレーション | 複数の処理やサービスを、指揮役が順序と条件を決めて動かすこと |
-| Saga | 複数のサービスにまたがる処理を、各段階の処理と、失敗したときの取り消しの処理の組で書く設計のやり方 |
-| Elasticsearch | 大量のデータを素早く検索するための検索エンジン |
+| 耐久実行（durable execution） | 元の語: durable〈長持ちする・耐久性のある〉＋ execution〈実行〉。処理の進み具合を記録しておき、障害で止まっても記録をもとに続きから再開できるようにする実行のやり方 |
+| ワークフロー | 元の語: work〈仕事〉＋ flow〈流れ〉。複数の段階からなる処理の流れ |
+| SDK | 元の語: Software Development Kit の略（ソフトウェア開発の道具一式）。ほかのプログラムからその機能を呼び出すための部品一式 |
+| タスクキュー | 元の語: task〈課された仕事〉＋ queue〈列・待ち行列〉。Worker が仕事を取りに行く待ち行列 |
+| ポーリング | 元の語: poll〈問い合わせる・意見を聞いて回る〉。相手に「仕事はありますか」と繰り返し問い合わせて、取りに行くやり方 |
+| イベント履歴 | 元の語: event〈出来事〉＋ history〈履歴〉。1つの Workflow の実行で起きた出来事を、追記だけで順に残した記録 |
+| 再生（リプレイ） | 元の語: replay〈もう一度行う・再生する〉。記録を先頭からたどり直して、止まる前の状態を組み立て直すこと |
+| 決定的 | 元の語: deterministic〈決定論的な。determine〈決める〉から〉。同じ入力に対して、いつも同じ順で同じ動きをする性質 |
+| 冪等（べきとう） | 元の語: idempotent〈ラテン語の idem「同じ」＋ potent「力のある」〉。同じ操作を何回行っても、1回だけ行ったときと結果が変わらない性質。再試行される Activity に求められる |
+| 心拍（Heartbeat） | 元の語: heart〈心臓〉＋ beat〈打つこと〉。長く動く処理が「まだ動いている」と定期的に知らせる合図。途絶えたら止まったとみなす |
+| シャード | 元の語: shard〈（陶器やガラスの）かけら〉。データや仕事を分けて受け持たせるときの、1つ1つの分け前 |
+| オーケストレーション | 元の語: orchestration〈管弦楽の編曲〉。複数の処理やサービスを、指揮役が順序と条件を決めて動かすこと |
+| Saga | 元の語: saga〈長い物語〉。複数のサービスにまたがる処理を、各段階の処理と、失敗したときの取り消しの処理の組で書く設計のやり方 |
+| Elasticsearch | 元の語: elastic〈伸び縮みする〉＋ search〈検索〉。大量のデータを素早く検索するための検索エンジン |

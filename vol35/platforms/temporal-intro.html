@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal 図解ページ（非公式）</title>
+<meta name="description" content="Temporal（長く続く業務の流れを、障害があっても最後までやり通させる耐久実行の基盤）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（VictoriaMetrics）と同じ部品。図の色は、Restate のページと意味をそろえる:
+   緑＝実行した・履歴に残った、紫＝履歴の結果を使う（再生。実行し直さない）、赤茶＝Worker が止まった、
+   琥珀＝再試行・繰り返されうる・注意、灰の点線＝実行されない・この図では扱わない。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --rep:#6A4BB8; --rep-text:#563B9C; --rep-soft:#E9E2F8;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --off:#9AA3B5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --rep:#B49CF5; --rep-text:#C4B1F8; --rep-soft:#2B2346;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --off:#6B7690;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+
+/* 見出しの帯。線画は、真ん中の待ち行列（3枚の仕事の札）へ、2つの Worker の側から仕事を取りに行く様子（文字は置かない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(44px,9.5vw,92px);line-height:1.05;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.pullline{display:block;width:100%;height:64px}
+.pullline .wire{fill:none;stroke:#5B6A8C;stroke-width:2}
+.pullline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ */
+.metaphor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.metaphor svg{width:100%;height:auto;display:block}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:14px}
+.t-small{fill:var(--sub);font-family:var(--body);font-weight:500;font-size:12px}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.ans ul{font-size:15px;line-height:1.7}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図 */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:12px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.runs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:start}
+.run{display:flex;flex-direction:column;gap:8px;min-width:0}
+.run h3{font-size:16px}
+.run .col{display:flex;flex-direction:column;gap:8px}
+.stp{border:2px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stp .nm{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.06em}
+.stp b{font-size:15px;line-height:1.5}
+.stp p{font-size:13px;line-height:1.65}
+.stp.done{border-color:var(--go);background:var(--go-soft)}
+.stp.replay{border-color:var(--rep);background:var(--rep-soft)}
+.stp.crash{border-color:var(--stop);background:var(--stop-soft)}
+.stp.again{border-color:var(--warn);background:var(--warn-soft)}
+.stp.none{border-style:dashed;border-color:var(--off)}
+.history{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px}
+.history ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
+.status{font-size:15px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.caution{border:2px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.caution b{color:var(--warn-text)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.g{background:var(--go)} .legend i.r{background:var(--rep)} .legend i.s{background:var(--stop)} .legend i.w{background:var(--warn)} .legend i.z{border:2px dashed var(--off)}
+
+/* 部品のカード */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.fc{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fc b{font-size:15px}
+.fc span{font-size:14px;color:var(--sub);line-height:1.7}
+h3.sub-h{font-size:20px}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・関連のカード */
+.decide,.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+
+/* 評価（推移の年表。矢印は使わない） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .past{color:var(--sub);font-weight:500}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .metaphor,.two,.terms,.runs{grid-template-columns:minmax(0,1fr)}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="temporal.html">Temporal の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>PLATFORMS</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Temporal</h1>
+    <p class="name-hint">名前の手がかり: <span>Temporal</span> 英語で「時間の・時間に関する」（名前の由来は確かめていない）</p>
+    <p class="lead">アプリのコードの耐久実行を保証する基盤。ネットワークの障害やサーバーの停止があっても、ワークフロー（一連の処理の流れ）は止まったところから動き続ける</p>
+    <svg class="pullline" viewBox="0 0 960 64" preserveAspectRatio="xMidYMid meet" role="img" aria-label="真ん中の待ち行列にある仕事の札を、両側の2つの Worker の側から取りに行く絵">
+      <rect class="shape" x="420" y="8" width="120" height="48" rx="6"/>
+      <rect class="shape" x="436" y="20" width="24" height="24" rx="3"/>
+      <rect class="shape" x="468" y="20" width="24" height="24" rx="3"/>
+      <rect class="shape" x="500" y="20" width="24" height="24" rx="3"/>
+      <rect class="shape" x="160" y="14" width="80" height="36" rx="18"/>
+      <rect class="shape" x="720" y="14" width="80" height="36" rx="18"/>
+      <path class="wire" d="M240 32 H420 M540 32 H720"/>
+      <circle r="5" fill="#F4F6FA" cx="420" cy="32"><animate attributeName="cx" dur="4s" repeatCount="indefinite" values="420;240;240;420" keyTimes="0;0.45;0.5;1"/></circle>
+      <circle r="5" fill="#F4F6FA" cx="540" cy="32"><animate attributeName="cx" dur="4s" begin="-2s" repeatCount="indefinite" values="540;720;720;540" keyTimes="0;0.45;0.5;1"/></circle>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <svg viewBox="0 0 520 260" role="img" aria-label="工場の現場監督のたとえ。掲示板（タスクキュー）に仕事の札が貼ってあり、監督は台帳（イベント履歴）を持つ。作業員 A は倒れ、作業員 B が掲示板から次の札を取り、台帳を見て続きを引き継ぐ">
+        <rect x="200" y="24" width="140" height="96" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="270" y="46" text-anchor="middle" class="t-plain">掲示板</text>
+        <text x="270" y="62" text-anchor="middle" class="t-small">（タスクキュー）</text>
+        <rect x="220" y="72" width="28" height="34" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="256" y="72" width="28" height="34" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="292" y="72" width="28" height="34" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <circle cx="270" cy="160" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M270 174 V206 M252 190 H288" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="290" y="182" width="40" height="30" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M296 192 H324 M296 200 H324" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="270" y="232" text-anchor="middle" class="t-small">監督と台帳（イベント履歴）</text>
+        <path d="M40 206 H110" stroke="var(--sub)" stroke-width="2"/>
+        <circle cx="30" cy="200" r="10" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="70" y="232" text-anchor="middle" class="t-small">作業員 A（倒れた）</text>
+        <circle cx="450" cy="150" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M450 164 V200 M432 180 H468 M450 200 L440 222 M450 200 L460 222" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <text x="450" y="244" text-anchor="middle" class="t-small">作業員 B（続きを引き継ぐ）</text>
+        <path d="M434 120 H340" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M436 196 H334" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="385" y="190" text-anchor="middle" class="t-small">台帳を見る</text>
+        <rect x="372" y="104" width="22" height="30" rx="3" fill="var(--surface)" stroke="var(--ink)" stroke-width="2">
+          <animate attributeName="x" dur="3s" repeatCount="indefinite" values="300;420;420" keyTimes="0;0.6;1"/>
+        </rect>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">たとえるなら（筆者の見立て）</div>
+        <p class="big" id="s-meta">工場の現場監督</p>
+        <p>作業員（Worker）は監督の掲示板（タスクキュー）から仕事を取ってきてこなし、監督は誰が何を終えたかを台帳（イベント履歴）に残します。作業員が倒れても、台帳を見れば別の作業員が続きを引き継げます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">2つの課題と、Temporal の答え</h2>
+    <p class="lead-note">インフラの用意、注文から出荷まで、人の承認を挟む申請など、何分から何日もかかる処理は、途中で必ず何かが失敗します。そのときの課題と答えを対で並べています。課題はどちらも筆者の見立てです。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>失敗への備えを、処理ごとにキューとデータベースで作り込む</h3><p>再試行・タイムアウト・途中の状態の保存・進み具合の見える化。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Temporal の答え</span><h3>4つの備えを、基盤が引き受ける</h3>
+          <ul>
+            <li><b>再試行</b>: Activity は既定の再試行の方針で、自動的に再試行される。間隔や回数は方針の設定で変えられる</li>
+            <li><b>タイムアウト</b>: Activity ごとに、1回の試行の上限か全体の上限を決め（公式は1回の試行の上限を強く勧めている）、止まった処理は、Activity が心拍（Heartbeat）を送り、その時間切れ（Heartbeat Timeout）を決めていれば、それで早く見つける</li>
+            <li><b>途中の状態の保存</b>: Workflow の進み具合は、Temporal Service がイベント履歴として保存する。障害のあとは、止まったところから再開する。Temporal Service は仕事を空いている Worker に渡し、手元に状態が無い Worker は、履歴を再生して状態を組み立て直す</li>
+            <li><b>進み具合の見える化</b>: 実行中の Workflow の状態は Query で問い合わせられ、実行の一覧とイベント履歴は Web UI で見られる</li>
+          </ul>
+          <p><a href="#s-lab">「壊してみる」の図で試せます</a>。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>本来の業務のコードより、失敗に備えるコードのほうが多くなりがち</h3><p>課題1の4つを処理ごとに作り込んだ結果。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Temporal の答え</span><h3>業務の流れは、ふつうのコードとして書く</h3><p>失敗への備えは基盤が引き受ける。ただし、Workflow のコードを決定的に保つ・版を管理する、という新しい作法が加わる（下の「トレードオフ」）。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">壊してみる: 途中で何かが起きたら</h2>
+    <p class="hint">課題1への答えを確かめる図です。3つの Activity からなる Workflow を Worker A が進めているとき、起きることを選ぶと、Worker A と Worker B がすることと、イベント履歴の中身が変わります。失敗の回数は説明のための例です（筆者の整理。簡略化しています）。Worker A・Worker B の列の行は Activity ごとの結果で、時間の順ではありません（イベント履歴は起きた順）。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <span class="ctrl-lbl">起きること</span>
+      <div class="toggles" role="group" aria-label="起きること">
+        <button type="button" class="btn" data-k="ok" aria-pressed="false">何も起きない</button>
+        <button type="button" class="btn" data-k="retry" aria-pressed="false">Activity が一時的に失敗する</button>
+        <button type="button" class="btn" data-k="between" aria-pressed="true">Worker A が Activity の間で止まる</button>
+        <button type="button" class="btn" data-k="middle" aria-pressed="false">Worker A が Activity の途中で止まる</button>
+      </div>
+    </div>
+    <div class="runs" id="runs" hidden>
+      <div class="run"><h3>Worker A</h3><div class="col" id="wa"></div></div>
+      <div class="run"><h3>Worker B</h3><div class="col" id="wb"></div></div>
+      <div class="history"><b>イベント履歴（Temporal Service が保存）</b><ol id="hlist"></ol><p class="hint" id="hnote"></p></div>
+    </div>
+    <p class="caution" id="caution" hidden><b>注意</b>: <span id="caution-t"></span></p>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: 3つの Activity からなる Workflow を Worker A が進めている。Activity が一時的に失敗すると、既定の再試行の方針で自動的に再試行される。Worker A が Activity の間で止まると、Worker B がタスクキューから仕事を取り、Workflow のコードを実行し直してイベント履歴と照らし合わせ、状態を組み立て直す（再生）。終わった Activity は実行し直さずに履歴の結果を使い、残りを続ける。Worker A が Activity の途中で止まると、その Activity はタイムアウトや、Activity が心拍を送りその時間切れを決めていれば心拍で、失敗と見つけられ、再試行される。途中まで進んだ作業が繰り返されうるので、Activity は冪等な作りにするよう勧められている。</p></noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="g"></i>実行した・履歴に残った</span><span><i class="r"></i>履歴の結果を使う（実行し直さない）</span><span><i class="s"></i>Worker が止まった</span><span><i class="w"></i>再試行・繰り返されうる</span><span><i class="z"></i>点線＝実行されない・この図では扱わない</span></div>
+    <p class="status" id="lstatus" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="s-parts">
+    <h2 id="s-parts">部品と、サーバーの構成</h2>
+    <div class="feats">
+      <div class="fc"><b>Workflow</b><span>業務の流れを書いたコード。実行のたびに、耐久性のある関数の実行（Workflow Execution）が作られる。コードは決定的でなければならない</span></div>
+      <div class="fc"><b>Activity</b><span>外部の API の呼び出しやメールの送信など、1つのはっきりした作業をする、ふつうの関数。既定で自動的に再試行される</span></div>
+      <div class="fc"><b>Worker</b><span>利用者のコードを SDK で組み込んで動かすプロセス。利用者が自分で動かす。Temporal Service そのものは、利用者のコードを一切実行しない</span></div>
+      <div class="fc"><b>Task Queue</b><span>Worker が仕事を取りに行く待ち行列。Worker の側から取りに行くので、Worker は外から呼ばれる入口を開けずに済む（筆者の見立て）</span></div>
+    </div>
+    <h3 class="sub-h">Temporal Server の4つのサービス</h3>
+    <div class="feats">
+      <div class="fc"><b>Frontend</b><span>入口。認可・検証・流量の制限を行う</span></div>
+      <div class="fc"><b>History</b><span>Workflow の状態とイベント履歴を保存する。シャード（分割の単位）に分けて受け持つ</span></div>
+      <div class="fc"><b>Matching</b><span>Task Queue を持ち、Worker と仕事を結びつける</span></div>
+      <div class="fc"><b>Worker Service</b><span>内部の裏方の処理を担う</span></div>
+    </div>
+    <p class="hint">Temporal Server は Go で書かれている。必須の依存先はデータベースだけで、Cassandra・PostgreSQL・MySQL を使える（SQLite は開発と試験のみ）。検索のための可視化の保存先には、本番では Elasticsearch が勧められている。外とのやりとりには、非同期に知らせる Signal、状態を問い合わせる Query、同期的に変更を頼む Update があり、Schedule で決まった時刻に Workflow を始められる。</p>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: 複数のサービスや外部の API にまたがる、長く続く処理の流れを受け持つ、オーケストレーション（指揮役）の層（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>失敗への備えを基盤に任せられる</b>: 再試行・タイムアウト・状態の保存を、設定と SDK で扱える</li>
+          <li><b>流れがコードとして読める</b>: 状態の表や設定の図ではなく、ふつうのプログラムの形で流れを書ける</li>
+          <li><b>言語を選べる</b>: SDK は Go・Java・Python・TypeScript・.NET・Ruby・PHP にある</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>決定性の制約</b>: Activity やタイマーの呼び出しの順を、版の管理なしに入れ替え・追加・削除すると、実行中の Workflow の再生で食い違いのエラーになる</li>
+          <li><b>版の管理が要る</b>: 公式が勧めるのは Worker Versioning。Worker の版ごとに配置を分け、Workflow を古い版に固定するか、新しい版へ自動で上げるかを選ぶ。自動で上げる場合は、コードの中に分岐（patching）を残して再生できるようにする</li>
+          <li><b>履歴の上限</b>: 1つの Workflow の実行のイベント履歴は、51,200件か50MBまで。長く続く流れは、Continue-As-New で新しい履歴に切り替えて続ける</li>
+          <li><b>運用の重さ</b>: 自分で動かすなら、4つのサービスとデータベース、必要に応じて Elasticsearch を運用する。History のシャードの数は、データベースを設定したあとは変えられない</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える5つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました（筆者の整理）。</p>
+    <div class="decide">
+      <div class="dq"><b>必要性は？</b><p>数秒で終わる処理や、失敗したら最初からやり直せばよい処理には大げさ。何段階にもわたり、途中の状態を失うと困る処理ほど向いている（筆者の見立て）。</p></div>
+      <div class="dq"><b>自前か Temporal Cloud か？</b><p>自前ならサーバーは MIT で無料だが、運用を負う。Temporal Cloud は Workflow・Activity・タイマーなどの「アクション」と保存量に応じた従量制で、サポートの料金（基本のプランでは利用額の10%）が加わる。月額は0ドルからで、Business のプランは月500ドルから（利用額の10%のほうが大きければそちら）。プランの枠を超えたアクションは、最初の500万までが100万あたり50ドルで、量が増えると単価が下がる。価格は詳しい解説の確認日の時点のもの。</p></div>
+      <div class="dq"><b>可用性は？</b><p>データベースが唯一の必須の依存先なので、その冗長化が全体の可用性を決める（筆者の見立て）。</p></div>
+      <div class="dq"><b>更新は？</b><p>以前の方式の Worker Versioning の API は v1.33 で取り除かれる予定で、それを含む最後の版は v1.32。v1.33 へ上げる前に、今の方式の API へ移る必要がある。</p></div>
+      <div class="dq"><b>チームの学習は？</b><p>決定性と版の管理の考え方を、Workflow を書く全員が身につける必要がある（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <div class="alts">
+      <div class="rel"><b>Restate</b><p>同じく耐久実行の基盤で、同じ版の Platforms の Trial に載っている。Temporal は Worker が仕事を取りに行く形だが、Restate はサーバーがサービスへ呼び出しを送る形（<a href="restate-intro.html">Restate の図解ページ</a>）。</p></div>
+      <div class="rel"><b>Cadence</b><p>Temporal の元になった、Uber 発のワークフローの基盤。</p></div>
+      <div class="rel"><b>Saga パターン</b><p>複数のサービスにまたがる処理を、段階ごとの処理と取り消しの処理の組で書くやり方。Temporal の Workflow は、その流れを書く場所になる（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span class="past">2022年3月 Assess</span>
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>前の版には無く、今回の版で再び載った（Radar のページの推移による）</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、社内の開発基盤や AI のクラウドの基盤の制御で、時間のかかるインフラの用意の処理を、再試行と耐久実行で壊れにくくできた経験から、Trial としています。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>耐久実行（durable execution）</summary><p class="etym"><span class="w">durable</span> ＝ 長持ちする・耐久性のある ／ <span class="w">execution</span> ＝ 実行</p><p>処理の進み具合を記録しておき、障害で止まっても記録をもとに続きから再開できるようにする実行のやり方。</p></details>
+      <details><summary>ワークフロー</summary><p class="etym"><span class="w">work</span> ＝ 仕事 ／ <span class="w">flow</span> ＝ 流れ</p><p>複数の段階からなる処理の流れ。</p></details>
+      <details><summary>SDK</summary><p class="etym"><span class="w">SDK</span> ＝ Software Development Kit（ソフトウェア開発の道具一式）</p><p>ほかのプログラムからその機能を呼び出すための部品一式。</p></details>
+      <details><summary>タスクキュー</summary><p class="etym"><span class="w">task</span> ＝ 課された仕事 ／ <span class="w">queue</span> ＝ 列・待ち行列</p><p>Worker が仕事を取りに行く待ち行列。</p></details>
+      <details><summary>ポーリング</summary><p class="etym"><span class="w">poll</span> ＝ 問い合わせる・意見を聞いて回る</p><p>相手に「仕事はありますか」と繰り返し問い合わせて、取りに行くやり方。</p></details>
+      <details><summary>イベント履歴</summary><p class="etym"><span class="w">event</span> ＝ 出来事 ／ <span class="w">history</span> ＝ 履歴</p><p>1つの Workflow の実行で起きた出来事を、追記だけで順に残した記録。</p></details>
+      <details><summary>再生（リプレイ）</summary><p class="etym"><span class="w">replay</span> ＝ もう一度行う・再生する</p><p>記録を先頭からたどり直して、止まる前の状態を組み立て直すこと。</p></details>
+      <details><summary>決定的</summary><p class="etym"><span class="w">deterministic</span> ＝ 決定論的な（determine 決める から）</p><p>同じ入力に対して、いつも同じ順で同じ動きをする性質。</p></details>
+      <details><summary>冪等（べきとう）</summary><p class="etym"><span class="w">idempotent</span> ＝ ラテン語の idem「同じ」＋ potent「力のある」</p><p>同じ操作を何回行っても、1回だけ行ったときと結果が変わらない性質。再試行される Activity に求められる。</p></details>
+      <details><summary>心拍（Heartbeat）</summary><p class="etym"><span class="w">heart</span> ＝ 心臓 ／ <span class="w">beat</span> ＝ 打つこと</p><p>長く動く処理が「まだ動いている」と定期的に知らせる合図。途絶えたら止まったとみなす。</p></details>
+      <details><summary>シャード</summary><p class="etym"><span class="w">shard</span> ＝ （陶器やガラスの）かけら</p><p>データや仕事を分けて受け持たせるときの、1つ1つの分け前。</p></details>
+      <details><summary>オーケストレーション</summary><p class="etym"><span class="w">orchestration</span> ＝ 管弦楽の編曲</p><p>複数の処理やサービスを、指揮役が順序と条件を決めて動かすこと。</p></details>
+      <details><summary>Saga</summary><p class="etym"><span class="w">saga</span> ＝ 長い物語</p><p>複数のサービスにまたがる処理を、各段階の処理と、失敗したときの取り消しの処理の組で書く設計のやり方。</p></details>
+      <details><summary>Elasticsearch</summary><p class="etym"><span class="w">elastic</span> ＝ 伸び縮みする ／ <span class="w">search</span> ＝ 検索</p><p>大量のデータを素早く検索するための検索エンジン。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="temporal.html">Temporal の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-12-01。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/platforms/temporal">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 中身は詳しい解説の第3節・第3.6節・第4節による。失敗の回数は説明のための例（筆者の整理。簡略化）
+  var NA='この図では扱わない';
+  var STEPS=['Activity 1','Activity 2','Activity 3'];
+  // [クラス, 題, 文]。クラス: done＝実行した、replay＝履歴の結果を使う、crash＝止まった、again＝再試行・繰り返されうる、none＝実行されない・扱わない
+  var D={
+    ok:{a:[['done','実行した',''],['done','実行した',''],['done','実行した','']],
+        b:[['none','出番なし',''],['none','出番なし',''],['none','出番なし','']],
+        h:['Workflow を始めた','Activity 1 が終わった','Activity 2 が終わった','Activity 3 が終わった','Workflow が終わった'],
+        hn:'',
+        msg:'何も起きなければ、Worker A が3つの Activity を順に進めます。起きることを選んで、違いを見てください。'},
+    retry:{a:[['done','実行した',''],['again','1回めは一時的に失敗し、再試行で成功した','既定の再試行の方針で自動的に再試行される（1秒から間隔を2倍ずつ延ばし、間隔の上限は100秒、回数の上限は無い）'],['done','実行した','']],
+        b:[['none','出番なし',''],['none','出番なし',''],['none','出番なし','']],
+        h:['Workflow を始めた','Activity 1 が終わった','Activity 2 が終わった','Activity 3 が終わった','Workflow が終わった'],
+        hn:'再試行が履歴にどう残るかと、再試行をどの Worker が受け持つかは、'+NA+'。',
+        msg:'課題1の「再試行」への答えです。Activity は既定で自動的に再試行されるので、再試行の仕組みを自前で作り込まずに済みます。'},
+    between:{a:[['done','実行した',''],['crash','Activity 2 を始める前に止まる',''],['none','実行されない','']],
+        b:[['replay','履歴の結果を使う','Workflow のコードを実行し直して履歴と照らし合わせ（再生）、Activity 1 は実行し直さない'],['done','実行した',''],['done','実行した','']],
+        h:['Workflow を始めた','Activity 1 が終わった（Worker A）','Activity 2 が終わった（Worker B）','Activity 3 が終わった（Worker B）','Workflow が終わった'],
+        hn:'',
+        msg:'課題1の「途中の状態の保存」への答えです。Worker B がタスクキューから仕事を取り、Workflow のコードを実行し直してイベント履歴と照らし合わせ、状態を組み立て直します（再生）。終わった Activity 1 は実行し直さずに履歴の結果を使い、続きから進めます。'},
+    middle:{a:[['done','実行した',''],['crash','Activity 2 の途中で止まる',''],['none','実行されない','']],
+        b:[['replay','履歴の結果を使う','Workflow のコードを実行し直して履歴と照らし合わせ（再生）、Activity 1 は実行し直さない'],['again','失敗と見つけられ、再試行される','タイムアウトや、Activity が心拍（Heartbeat）を送りその時間切れを決めていれば心拍で見つける'],['done','実行した','']],
+        h:['Workflow を始めた','Activity 1 が終わった（Worker A）','Activity 2 が終わった（Worker B の再試行）','Activity 3 が終わった（Worker B）','Workflow が終わった'],
+        hn:'',
+        caution:'Activity 2 は途中まで進んでいたので、その作業が再試行で繰り返されえます。そのため Activity は、何度実行されても困らない冪等な作りにするよう勧められています。',
+        msg:'課題1の「タイムアウト」への答えです。止まった Activity はタイムアウトや、Activity が心拍を送りその時間切れを決めていれば心拍で見つけられ、再試行されます。'}
+  };
+  var k='between';
+  var kb=document.querySelectorAll('#lctrl [data-k]');
+  function press(){ for(var i=0;i<kb.length;i++){ kb[i].setAttribute('aria-pressed',String(kb[i].getAttribute('data-k')===k)); } }
+  function label(){ for(var i=0;i<kb.length;i++){ if(kb[i].getAttribute('data-k')===k) return kb[i].textContent; } return ''; }
+  function fill(id,rows){
+    var box=document.getElementById(id); box.textContent='';
+    var out=[];
+    for(var i=0;i<rows.length;i++){
+      var d=document.createElement('div'); d.className='stp '+rows[i][0];
+      var n=document.createElement('span'); n.className='nm'; n.textContent=STEPS[i];
+      var b=document.createElement('b'); b.textContent=rows[i][1];
+      d.appendChild(n); d.appendChild(b);
+      if(rows[i][2]){ var p=document.createElement('p'); p.textContent=rows[i][2]; d.appendChild(p); }
+      box.appendChild(d);
+      out.push(STEPS[i]+': '+rows[i][1]+'。'+(rows[i][2]?rows[i][2]+'。':''));
+    }
+    return out.join(' ');
+  }
+  function render(){
+    press();
+    var d=D[k];
+    var ta=fill('wa',d.a), tb=fill('wb',d.b);
+    var hl=document.getElementById('hlist'); hl.textContent='';
+    for(var i=0;i<d.h.length;i++){ var li=document.createElement('li'); li.textContent=d.h[i]; hl.appendChild(li); }
+    var hn='項目は簡略化したもので、実際のイベントの名前や数とは違う。'+d.hn;
+    document.getElementById('hnote').textContent=hn;
+    var cEl=document.getElementById('caution'); cEl.hidden=!d.caution; document.getElementById('caution-t').textContent=d.caution||'';
+    document.getElementById('lstatus').textContent='起きること: '+label()+'。 Worker A: '+ta+' Worker B: '+tb+' イベント履歴: '+d.h.join('、')+'。'+hn+(d.caution?' 注意: '+d.caution:'')+' '+d.msg;
+  }
+  for(var i=0;i<kb.length;i++){ kb[i].addEventListener('click',function(e){ k=e.currentTarget.getAttribute('data-k'); render(); }); }
+  ['lctrl','runs','llegend','lstatus'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+
+  // 動きを減らす設定のときは、見出しの線画とたとえの絵の動きを止める。
+  // 見出しの線画の点は時刻0（待ち行列の両端）、たとえの絵の札は時刻0（掲示板の前）で止まる。止めても、ほかの中身はすべて見える
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var svgs=document.querySelectorAll('.pullline, .metaphor svg');
+      for(var j=0;j<svgs.length;j++){ svgs[j].setCurrentTime(0); svgs[j].pauseAnimations(); }
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

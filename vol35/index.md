@@ -82,7 +82,7 @@
 | Microsoft Copilot Retrieval API | [図と動きで見る](platforms/microsoft-copilot-retrieval-api-intro.html) | [Markdown](platforms/microsoft-copilot-retrieval-api.md) | Platforms | Trial | 下書き |
 | Restate | [図と動きで見る](platforms/restate-intro.html) | [Markdown](platforms/restate.md) | Platforms | Trial | 下書き |
 | Talos Linux | [図と動きで見る](platforms/talos-linux-intro.html) | [Markdown](platforms/talos-linux.md) | Platforms | Trial | 下書き |
-| Temporal | — | [Markdown](platforms/temporal.md) | Platforms | Trial | 下書き |
+| Temporal | [図と動きで見る](platforms/temporal-intro.html) | [Markdown](platforms/temporal.md) | Platforms | Trial | 下書き |
 | vCluster | — | [Markdown](platforms/vcluster.md) | Platforms | Trial | 下書き |
 | VictoriaLogs | — | [Markdown](platforms/victorialogs.md) | Platforms | Trial | 下書き |
 | Open Data Contract Standard (ODCS) | [図と動きで見る](languages-and-frameworks/open-data-contract-standard-odcs-intro.html) | [Markdown](languages-and-frameworks/open-data-contract-standard-odcs.md) | Languages & Frameworks | Adopt | 下書き |
