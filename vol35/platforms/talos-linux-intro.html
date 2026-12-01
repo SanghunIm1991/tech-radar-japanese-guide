@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talos Linux 図解ページ（非公式）</title>
+<meta name="description" content="Talos Linux（Kubernetes を動かすためだけの、書き換えられない最小限の Linux）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（VictoriaMetrics）と同じ部品。図の色は、緑＝API と宣言の経路・管理の下、赤茶＝手で入る入口と、それで起きる構成のずれ・攻撃の入口の増加、
+   琥珀＝作法が変わる・注意、灰の点線＝この図では扱わない。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --off:#9AA3B5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --off:#6B7690;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+
+/* 見出しの帯。線画は、1つの設定の文書から枝分かれして、鍵のかかった同じ形の3台のノードへ、同じ設定が同時に届く様子（文字は置かない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(44px,9.5vw,92px);line-height:1.05;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.nodeline{display:block;width:100%;height:96px}
+.nodeline .wire{fill:none;stroke:#5B6A8C;stroke-width:2}
+.nodeline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+/* 動きを減らす設定では、止めた点が1点に重なって意味を持たないので隠し、線の枝分かれだけで見せる */
+@media (prefers-reduced-motion:reduce){ .nodeline circle{display:none} }
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ */
+.metaphor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.metaphor svg{width:100%;height:auto;display:block}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:14px}
+.t-small{fill:var(--sub);font-family:var(--body);font-weight:500;font-size:12px}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.ans ul{font-size:15px;line-height:1.7}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図（経路の段） */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:12px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.route{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 32px minmax(0,1fr);gap:8px;align-items:stretch}
+.leg{border:2px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.leg .nm{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.06em}
+.leg b{font-size:15px;line-height:1.5}
+.leg p{font-size:13px;line-height:1.65}
+.leg.ok{border-color:var(--go);background:var(--go-soft)}
+.leg.ng{border-color:var(--stop);background:var(--stop-soft)}
+.leg.att{border-color:var(--warn);background:var(--warn-soft)}
+.leg.plain{border-color:var(--line)}
+.leg.na{border-style:dashed;border-color:var(--off)}
+.status{font-size:15px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.caution{border:2px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.caution b{color:var(--warn-text)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.g{background:var(--go)} .legend i.s{background:var(--stop)} .legend i.w{background:var(--warn)} .legend i.z{border:2px dashed var(--off)}
+
+/* 仕組みのカード */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fc{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fc b{font-size:15px}
+.fc span{font-size:14px;color:var(--sub);line-height:1.7}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.part{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.part b{font-family:var(--mono);font-size:14px}
+.part span{font-size:13px;color:var(--sub);line-height:1.6}
+h3.sub-h{font-size:20px}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・関連のカード */
+.decide,.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+
+/* 評価（推移の年表。矢印は使わない。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+.related{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .metaphor,.two,.terms,.parts{grid-template-columns:minmax(0,1fr)}
+  .pair,.route{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="talos-linux.html">Talos Linux の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>PLATFORMS</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Talos Linux</h1>
+    <p class="name-hint">名前の手がかり: <span>Talos</span> ギリシャ神話で、クレタ島を守った青銅の巨人の名（名前の由来は確かめていない）＋ <span>Linux</span> OS の名前</p>
+    <p class="lead">Kubernetes を動かすことだけに絞った Linux。SSH もシェルもパッケージも無く、管理はすべて API を通して行い、設定できることはすべて1つの YAML の文書に書く</p>
+    <svg class="nodeline" viewBox="0 0 960 96" preserveAspectRatio="xMidYMid meet" role="img" aria-label="1枚の設定の文書から枝分かれした線で、鍵のかかった同じ形の3台のノードへ、同じ設定が同時に届く絵">
+      <path class="shape" d="M300 24 H336 L348 36 V72 H300 Z M336 24 V36 H348"/>
+      <path class="wire" d="M348 48 H460 M460 16 V80 M460 16 H600 M460 48 H600 M460 80 H600"/>
+      <rect class="shape" x="600" y="3" width="100" height="26" rx="6"/>
+      <rect class="shape" x="600" y="35" width="100" height="26" rx="6"/>
+      <rect class="shape" x="600" y="67" width="100" height="26" rx="6"/>
+      <path class="shape" d="M646 14 v-3 a4 4 0 0 1 8 0 v3 M644 14 h12 v9 h-12 Z"/>
+      <path class="shape" d="M646 46 v-3 a4 4 0 0 1 8 0 v3 M644 46 h12 v9 h-12 Z"/>
+      <path class="shape" d="M646 78 v-3 a4 4 0 0 1 8 0 v3 M644 78 h12 v9 h-12 Z"/>
+      <circle r="5" fill="#F4F6FA"><animateMotion dur="4s" repeatCount="indefinite" path="M348 48 H460 V16 H600"/></circle>
+      <circle r="5" fill="#F4F6FA"><animateMotion dur="4s" repeatCount="indefinite" path="M348 48 H460 V48 H600"/></circle>
+      <circle r="5" fill="#F4F6FA"><animateMotion dur="4s" repeatCount="indefinite" path="M348 48 H460 V80 H600"/></circle>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <svg viewBox="0 0 520 260" role="img" aria-label="左は、ふつうの Linux のたとえの、工具箱つきの作業部屋。扉が開いていて、人が中に入って手で作業する。右は、Talos のたとえの、扉に鍵のかかった機械室。中には Kubernetes の機械が1台だけ置かれ、人は外の操作盤（API）から指示を出す">
+        <text x="130" y="28" text-anchor="middle" class="t-plain">ふつうの Linux</text>
+        <path d="M30 130 V44 H230 V204 H30 V180" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="90" cy="112" r="12" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <path d="M90 124 V160 M74 140 H106 M90 160 L80 182 M90 160 L100 182" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <rect x="146" y="160" width="60" height="30" rx="3" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <path d="M164 160 V152 H188 V160 M146 172 H206" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="130" y="226" text-anchor="middle" class="t-small">工具箱つきの作業部屋</text>
+        <text x="130" y="244" text-anchor="middle" class="t-small">扉から入って、手で作業する</text>
+
+        <text x="400" y="28" text-anchor="middle" class="t-plain">Talos</text>
+        <rect x="350" y="44" width="150" height="160" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="380" y="90" width="96" height="56" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="428" y="123" text-anchor="middle" class="t-small">Kubernetes</text>
+        <path d="M350 150 V200" stroke="var(--ink)" stroke-width="6"/>
+        <rect x="343" y="172" width="14" height="11" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M346 172 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="284" y="94" width="40" height="28" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="304" y="113" text-anchor="middle" class="t-small">API</text>
+        <path d="M324 108 H380" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle r="4" cx="324" cy="108" fill="var(--ink)">
+          <animate attributeName="cx" dur="2.4s" repeatCount="indefinite" values="324;380" keyTimes="0;1"/>
+        </circle>
+        <circle cx="304" cy="150" r="10" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <path d="M304 160 V186 M292 172 H316 M304 186 L296 202 M304 186 L312 202" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="400" y="226" text-anchor="middle" class="t-small">鍵のかかった機械室</text>
+        <text x="400" y="244" text-anchor="middle" class="t-small">外の操作盤（API）からだけ指示を出す</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">たとえるなら（筆者の見立て）</div>
+        <p class="big" id="s-meta">Kubernetes という機械が1台だけ置かれた、扉に鍵のかかった機械室</p>
+        <p>ふつうの Linux が「工具箱つきの作業部屋」だとすると、Talos は鍵のかかった機械室です。中に入って手でいじることはできず、外の操作盤（API）からだけ指示を出します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">2つの課題と、Talos の答え</h2>
+    <p class="lead-note">Kubernetes のノード（クラスタを構成する1台1台の機械）に汎用の Linux を使ったときの課題と、Talos の答えを対で並べています。課題はどちらも筆者の見立てです。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>手で入って設定を変える操作が積み重なり、ノードごとに設定がずれる（構成のずれ）</h3><p>SSH で入って手で設定を変える、パッケージを足す、といった操作が積み重なる。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Talos の答え</span><h3>手で入る手段を無くし、設定は1つの文書に宣言する</h3><p>SSH もシェルも無い。設定は1つの YAML の文書に宣言する。OS の本体は読み取り専用で、更新はイメージを丸ごと入れ替える。そのため、同じ文書とイメージから作ったノードは、同じ構成のまま保たれる（筆者の見立て）。<a href="#s-lab">「試してみる」の図で試せます</a>。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>攻撃を受けうる入口が増える</h3><p>手で入れる入口や、足した道具の分だけ、攻撃を受けうるところが増える。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">Talos の答え</span><h3>管理の入口を、相互 TLS で守られた API だけにする</h3>
+          <ul>
+            <li>SSH・シェル・パッケージが無い</li>
+            <li>管理の入口は、相互 TLS（双方が証明書で相手を確かめる暗号化通信）で守られた API だけ。手元からは <code>talosctl</code> というコマンドを使う</li>
+            <li>パスワードは無く、証明書は短い期限で自動的に入れ替わる</li>
+            <li>カーネルは KSPP（カーネルの自己防御の取り組み）の推奨に沿って設定されている</li>
+          </ul>
+          <p><a href="#s-lab">「試してみる」の図で試せます</a>。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 同じことを、どこから・どうやって行うか</h2>
+    <p class="hint">課題1と課題2への答えを確かめる図です。やりたいことと OS を選ぶと、「入口 → すること → 結果」の3つの段が変わります（筆者の整理。簡略化しています）。「部品」は、汎用の Linux ではパッケージ、Talos では拡張（ドライバーなど）を指します。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <div>
+        <span class="ctrl-lbl">やりたいこと</span>
+        <div class="toggles" role="group" aria-label="やりたいこと">
+          <button type="button" class="btn" data-a="conf" aria-pressed="true">設定を変える</button>
+          <button type="button" class="btn" data-a="add" aria-pressed="false">部品（ドライバーなど）を足す</button>
+          <button type="button" class="btn" data-a="dbg" aria-pressed="false">中を調べる</button>
+          <button type="button" class="btn" data-a="upd" aria-pressed="false">OS を更新する</button>
+        </div>
+      </div>
+      <div>
+        <span class="ctrl-lbl">OS</span>
+        <div class="toggles" role="group" aria-label="OS">
+          <button type="button" class="btn" data-o="gen" aria-pressed="false">汎用の Linux</button>
+          <button type="button" class="btn" data-o="talos" aria-pressed="true">Talos</button>
+        </div>
+      </div>
+    </div>
+    <div class="route" id="route" hidden>
+      <div class="leg" id="g0"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="leg" id="g1"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="leg" id="g2"></div>
+    </div>
+    <p class="caution" id="caution" hidden><b>注意</b>: <span id="caution-t"></span></p>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: 汎用の Linux では、SSH で入って手で設定を変えたり、パッケージを足したりでき、積み重なるとノードごとに設定がずれ、攻撃を受けうる入口も増える（筆者の見立て）。Talos では、設定は1つの YAML の文書に宣言し、管理の操作は相互 TLS で守られた API を通して行う。ドライバーなどの拡張は Image Factory で、それを含むイメージを作ってもらう。中を調べるとき、道具が要るなら、自分で用意したイメージの調査用のコンテナを特権つきで動かす。OS の更新は、新しいインストーラーのイメージを指定して API を呼び、Pod を退避させてから新しいイメージで起動し直し、起動できなければ前の版に戻る。</p></noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="g"></i>API と宣言の経路・管理の下</span><span><i class="s"></i>手で入る入口と、それで起きる構成のずれ・攻撃の入口の増加</span><span><i class="w"></i>作法が変わる・注意</span><span><i class="z"></i>点線＝この図では扱わない</span></div>
+    <p class="status" id="lstatus" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="s-mech">
+    <h2 id="s-mech">中の作り</h2>
+    <div class="feats">
+      <div class="fc"><b>書き換えられない本体（課題1への答えの一部）</b><span>OS の本体は、読み取り専用の SquashFS（圧縮された読み取り専用のファイルシステム）で、メモリに載せて使う。主な書き込み領域は、起動のたびに作り直されるメモリ上の一時的な領域（/system など）と、ディスク上の /var。ほかに、残す必要のある一部のフォルダ（/etc/kubernetes など）は、重ねる形のファイルシステム（overlayfs）で書き込める。公式は、イメージの大きさを SquashFS で80MB未満としている</span></div>
+      <div class="fc"><b>systemd の代わりの machined</b><span>カーネルが最初に起動するのは、Talos 独自の machined。etcd や kubelet は machined がシステムのサービスとして管理し、API サーバーなどのコントロールプレーンの部品は、Talos が中で作る定義をもとに static Pod として動く。内部の部品どうしは、ローカルのソケットの上の gRPC で通信する</span></div>
+      <div class="fc"><b>Go で一から書いた</b><span>ほかのディストリビューションを土台にせず、OS の利用者側の部分（ユーザー空間）を主に Go で一から書いている。開発元は Sidero Labs で、ライセンスは MPL-2.0</span></div>
+    </div>
+    <h3 class="sub-h">ディスクは役割ごとに分かれる</h3>
+    <div class="parts">
+      <div class="part"><b>BOOT など</b><span>起動に使う部分</span></div>
+      <div class="part"><b>META</b><span>ノードのメタデータ</span></div>
+      <div class="part"><b>STATE</b><span>マシンの設定とノードの識別情報</span></div>
+      <div class="part"><b>EPHEMERAL</b><span>/var として使う書き込み領域。kubelet・etcd・コンテナの実行環境のデータ</span></div>
+    </div>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: Kubernetes のノードの OS の層。クラウドの管理された Kubernetes では利用者がノードの OS を選ばないことが多く、Talos が効いてくるのは、自分でノードを持ってクラスタを組む場合（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>攻撃の入口が少ない</b>: SSH・シェル・GNU の道具が無く、カーネルは KSPP の推奨に沿って設定されている</li>
+          <li><b>構成がずれない</b>: 設定は宣言した文書だけで決まり、手での変更が入らない</li>
+          <li><b>更新を戻せる</b>: A/B の入れ替えで、起動に失敗しても前の版に戻れる</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>調べものの作法が変わる</b>: 中に入って道具を使うことはできない。道具が要るときは、自分で用意したイメージの調査用のコンテナを特権つきで動かす。手に慣れた運用からの切り替えには学び直しが要る（筆者の見立て）</li>
+          <li><b>設定の形式が動いている</b>: 1.14 では、これまでの設定の文書（v1alpha1）の一部の項目が非推奨になり、新しい種類の文書へ移り始めている（今は、まだ使える）</li>
+          <li><b>版の追従</b>: 1.14 のコミュニティの支援は、次の小版の 1.15.0 が出るまでの予定（対応表のほかの版も同じ形）。Talos 1.14 が対応する Kubernetes は 1.33〜1.37</li>
+          <li><b>一斉に再起動しない</b>: 公式は、全ノードを同時に更新しないよう注意している。Rook/Ceph のような保存の仕組みは、何台もの再起動に耐えられないことがあるため</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える5つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました（筆者の整理）。</p>
+    <div class="decide">
+      <div class="dq"><b>ノードを自分で持つか？</b><p>クラウドの管理された Kubernetes を使い、ノードの OS に触れないなら、得るものは小さい。物理サーバーや自前の仮想基盤でクラスタを組むなら候補になる（筆者の見立て）。</p></div>
+      <div class="dq"><b>どこで動かすか？</b><p>amd64 と arm64 に対応し、主なクラウド、VMware や Proxmox などの仮想基盤、物理サーバー、Raspberry Pi などの小型のボードで動く。公式が最も優先して自動で試験している（Tier 1）のは、物理サーバー・AWS・GCP。</p></div>
+      <div class="dq"><b>更新の体制は？</b><p>小版を飛ばさずに、各小版の最新の修正版を順にたどって上げるよう、公式は勧めている。</p></div>
+      <div class="dq"><b>費用は？</b><p>Talos そのものは MPL-2.0 で無料。開発元は、多数のクラスタをまとめて扱う Omni（10ノード・2人までの無料のプラン、50ノードまで1ノード月25ドルのプランなど）と、Omni・FIPS 140-3 に準拠したビルド・支援をまとめた有料の版（1コア年25ドルから）を売っている。価格は詳しい解説の確認日の時点のもの。</p></div>
+      <div class="dq"><b>開発元への依存は？</b><p>OS もその管理の道具も1社が中心に作っている。開発元の Sidero Labs は2026年に Yardi に買収された。新しい持ち主の方針の変化を見ておく必要がある（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <div class="alts">
+      <div class="rel"><b>イミュータブルサーバー</b><p>動いているサーバーに手を入れず、変えるときは新しく作り直して入れ替えるやり方。Talos は、このやり方を OS の作りで守らせるものとみなせる（筆者の見立て）。</p></div>
+      <div class="rel"><b>Kubernetes</b><p>Talos が動かす対象。</p></div>
+      <div class="rel"><b>AWS</b><p>Talos が動く主なクラウドの1つで、公式が最も優先して試験する環境に入っている。</p></div>
+      <div class="rel"><b>Bottlerocket</b><p>コンテナを動かすことに特化した、Linux をもとにした OS。サイトの著作権の表示は Amazon。Radar のこの項目のページの本文で、似た取り組みとして挙がっている。</p></div>
+      <div class="rel"><b>Flatcar Container Linux</b><p>コンテナを動かすための、自動で更新される最小限の Linux。Radar のこの項目のページの本文で、似た取り組みとして挙がっている。</p></div>
+      <div class="rel"><b>汎用の Linux と kubeadm など</b><p>手慣れた道具と自由がある代わりに、ノードの設定をそろえ続ける手間を自分で負う（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>Radar のページの推移には、今回の版だけが載っている。新規か移動かは明記なし</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、大規模な物理サーバーの群れで自前の Kubernetes を Talos で動かし、コントロールプレーンを楽に用意できた経験から、Trial としています。主に自分でノードを動かすチーム向けとし、開発元の Sidero Labs が2026年に Yardi に買収されたため、MPL-2.0 のままでも新しい持ち主の方向を見ておくよう注意しています。</p>
+      </div>
+    </div>
+    <p class="related">Radar のこの項目のページの関連の項目: Kubernetes（2018年5月の版の Platforms・Adopt）、AWS（2018年11月の版の Platforms・Trial）、Immutable servers（2013年5月の版の Tools・Adopt）</p>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>ディストリビューション</summary><p class="etym"><span class="w">distribution</span> ＝ 配ること・配布</p><p>Linux のカーネルに、道具や設定をまとめて、OS として配る形にしたもの。</p></details>
+      <details><summary>イミュータブル</summary><p class="etym"><span class="w">immutable</span> ＝ 変えられない（im 否定 ＋ mutable 変えられる）</p><p>動かしている間に中身を書き換えない性質。変えたいときは丸ごと新しいものに入れ替える。</p></details>
+      <details><summary>ノード</summary><p class="etym"><span class="w">node</span> ＝ 結び目・節</p><p>Kubernetes のクラスタを構成する1台1台の機械（物理サーバーや仮想マシン）。</p></details>
+      <details><summary>コントロールプレーン</summary><p class="etym"><span class="w">control</span> ＝ 制御 ／ <span class="w">plane</span> ＝ 面・層</p><p>Kubernetes のクラスタ全体を管理する部品の集まり（API サーバー・etcd など）と、それが動くノード。</p></details>
+      <details><summary>構成のずれ</summary><p class="etym"><span class="w">configuration drift</span> ＝ 構成の漂流</p><p>同じはずの機械どうしで、手作業の変更などにより設定が少しずつ食い違っていくこと。</p></details>
+      <details><summary>YAML</summary><p class="etym"><span class="w">YAML</span> ＝ YAML Ain't Markup Language（YAML はマークアップ言語ではない）</p><p>字下げで入れ子を表す、人が読み書きしやすい設定の書式。</p></details>
+      <details><summary>SquashFS</summary><p class="etym"><span class="w">squash</span> ＝ 押しつぶす ／ <span class="w">FS</span> ＝ File System</p><p>圧縮された、読み取り専用のファイルシステム。</p></details>
+      <details><summary>systemd</summary><p class="etym"><span class="w">system</span> ＝ 仕組み（を含む名前）</p><p>多くの Linux で最初に起動し、ほかのサービスを起動・管理するプログラム。</p></details>
+      <details><summary>etcd</summary><p class="etym">Unix の設定のフォルダ <span class="w">/etc</span> ＋ <span class="w">d</span> ＝ distributed（分散した）</p><p>Kubernetes がクラスタの状態を保存する、分散型のキーと値のデータベース。</p></details>
+      <details><summary>kubelet</summary><p class="etym"><span class="w">kube</span> ＝ Kubernetes の略（kubelet は、これを含む名前）</p><p>各ノードで動き、割り当てられた Pod を実際に起動・監視する Kubernetes の部品。</p></details>
+      <details><summary>static Pod</summary><p class="etym"><span class="w">static</span> ＝ 静的な・動かない ／ <span class="w">pod</span> ＝ さや</p><p>Kubernetes の API を通さず、ノードの上の定義から kubelet が直接起動する Pod。</p></details>
+      <details><summary>gRPC</summary><p class="etym"><span class="w">RPC</span> ＝ Remote Procedure Call（離れた場所の手続きの呼び出し）</p><p>プログラムどうしが互いの関数を呼び出すための通信の仕組み。</p></details>
+      <details><summary>相互 TLS</summary><p class="etym"><span class="w">mutual</span> ＝ 相互の ／ <span class="w">TLS</span> ＝ Transport Layer Security（通信の層の安全）</p><p>通信の両側が証明書を出し合い、互いに相手を確かめたうえで暗号化する方式。</p></details>
+      <details><summary>KSPP</summary><p class="etym"><span class="w">KSPP</span> ＝ Kernel Self-Protection Project（カーネルの自己防御の取り組み）</p><p>Linux のカーネル自身を攻撃から守る設定や機能を進める取り組み。</p></details>
+      <details><summary>FIPS 140-3</summary><p class="etym"><span class="w">FIPS</span> ＝ Federal Information Processing Standards（米国連邦の情報処理の標準）</p><p>米国政府が定める、暗号のモジュールの安全性の基準。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="talos-linux.html">Talos Linux の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-12-01。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/platforms/talos-linux">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 中身は詳しい解説の第2節・第3節・第4節による。各段は筆者の整理（簡略化）
+  var NA='この図では扱わない';
+  var NM=['入口','すること','結果'];
+  // 読み上げの文に添える色の意味（凡例と同じ言葉。plain と na は札を付けない）
+  var TAG={ok:'API と宣言の経路・管理の下',ng:'手で入る入口と、それで起きる構成のずれ・攻撃の入口の増加',att:'作法が変わる・注意',plain:'',na:''};
+  // [クラス, 題, 文]。クラス: ok＝API と宣言の経路・管理の下、ng＝手で入る入口と、それで起きる構成のずれ・攻撃の入口の増加、att＝作法が変わる・注意、plain＝色の意味なし、na＝扱わない
+  var D={
+    gen:{
+      conf:{legs:[['ng','SSH で入る','手で入る入口がある'],['ng','手で設定を変える',''],['ng','そのノードだけ設定が変わる','積み重なると、ノードごとに少しずつずれる（構成のずれ。筆者の見立て）']],
+            msg:'課題1です。手で設定を変える操作が積み重なると、ノードごとに設定がずれます（筆者の見立て）。Talos を選んで、違いを見てください。'},
+      add:{legs:[['ng','SSH で入る','手で入る入口がある'],['ng','パッケージを足す',''],['ng','足した分だけ、攻撃を受けうる入口が増える（筆者の見立て）','']],
+            msg:'課題2です。手で入る入口や足した道具の分だけ、攻撃を受けうる入口が増えます（筆者の見立て）。Talos を選んで、違いを見てください。'},
+      dbg:{legs:[['ng','SSH で入る','手で入る入口がある'],['plain','シェルで、手に慣れた道具を使う',''],['na',NA,'']],
+            msg:'汎用の Linux では、中に入って道具を使えます。その入口が、課題2の攻撃を受けうる入口にもなります（筆者の見立て）。'},
+      upd:{legs:[['na',NA,''],['na',NA,''],['na',NA,'']],
+            msg:'汎用の Linux の更新のやり方は、詳しい解説で扱っていないので、この図では扱いません。Talos を選ぶと、Talos の更新の流れを見られます。'}
+    },
+    talos:{
+      conf:{legs:[['ok','API（相互 TLS で守られる）','手元からは talosctl を使う。SSH もシェルも無い'],['ok','1つの YAML の文書に宣言する','設定できることは、すべてこの文書に書く'],['ok','設定は、宣言した文書だけで決まる','手での変更は入らない']],
+            msg:'課題1への答えです。手で入る手段が無く、設定は1つの YAML の文書に宣言します。同じ文書とイメージから作ったノードは、同じ構成のまま保たれます（筆者の見立て）。',
+            caution:'設定の形式が動いています。1.14 では、これまでの設定の文書（v1alpha1）の一部の項目が非推奨になり、新しい種類の文書へ移り始めています（今は、まだ使えます）。'},
+      add:{legs:[['ok','Image Factory に設計図（schematic）を渡す','どの拡張を入れるかを宣言する。パッケージは無い'],['ok','拡張（ドライバーなど）を含むイメージを作ってもらう','カーネルの引数も足せる'],['ok','ISO・ディスクのイメージ・インストーラーのイメージなど','Image Factory を自分たちで動かすこともできる。足した拡張で攻撃の入口がどう変わるかは、この図では扱わない']],
+            msg:'Talos にはパッケージが無く（課題2への答えの一部）、拡張を足したいときは、それを含むイメージを Image Factory に作ってもらいます。'},
+      dbg:{legs:[['ok','API（talosctl）','中に入る入口は無い'],['att','道具が要るときは、調査用のコンテナを特権つきで動かす','コンテナのイメージは自分で用意する'],['att','手に慣れた運用からの切り替えには、学び直しが要る（筆者の見立て）','']],
+            msg:'課題2への答えの裏側です（筆者の整理）。中に入って道具を使うことはできないので、調べものの作法が変わります。'},
+      upd:{legs:[['ok','API（新しいインストーラーのイメージを指定する）',''],['ok','Pod を退避させてから、新しいイメージで起動し直す','前の版のイメージも残す（A/B の入れ替え）。コントロールプレーンでは、etcd の過半数を失うような更新を拒み、1台ずつ更新する'],['ok','新しい版で起動する。起動できなければ、前の版に戻る','']],
+            msg:'課題1への答えの一部です。更新はイメージを丸ごと入れ替え、起動に失敗しても前の版に戻れます。',
+            caution:'OS を更新しても Kubernetes の版は変わらず、Kubernetes の更新は別に行います。公式は、全ノードを同時に更新しないよう注意しています（Rook/Ceph のような保存の仕組みは、何台もの再起動に耐えられないことがあるため）。また公式は、小版を飛ばさずに、各小版の最新の修正版を順にたどって上げるよう勧めています。'}
+    }
+  };
+  var a='conf', o='talos';
+  var ab=document.querySelectorAll('#lctrl [data-a]'), ob=document.querySelectorAll('#lctrl [data-o]');
+  function press(list,attr,val){ for(var i=0;i<list.length;i++){ list[i].setAttribute('aria-pressed',String(list[i].getAttribute(attr)===val)); } }
+  function label(list,attr,val){ for(var i=0;i<list.length;i++){ if(list[i].getAttribute(attr)===val) return list[i].textContent; } return ''; }
+  function render(){
+    press(ab,'data-a',a); press(ob,'data-o',o);
+    var d=D[o][a], said=[];
+    for(var i=0;i<3;i++){
+      var leg=d.legs[i], box=document.getElementById('g'+i);
+      box.className='leg '+leg[0]; box.textContent='';
+      var n=document.createElement('span'); n.className='nm'; n.textContent=NM[i];
+      var b=document.createElement('b'); b.textContent=leg[1];
+      box.appendChild(n); box.appendChild(b);
+      if(leg[2]){ var p=document.createElement('p'); p.textContent=leg[2]; box.appendChild(p); }
+      said.push(NM[i]+(TAG[leg[0]]?'（'+TAG[leg[0]]+'）':'')+': '+leg[1]+'。'+(leg[2]?leg[2]+'。':''));
+    }
+    var cEl=document.getElementById('caution'); cEl.hidden=!d.caution; document.getElementById('caution-t').textContent=d.caution||'';
+    document.getElementById('lstatus').textContent=label(ob,'data-o',o)+'で「'+label(ab,'data-a',a)+'」。'+said.join(' ')+(d.caution?' 注意: '+d.caution:'')+' '+d.msg;
+  }
+  function bind(list,fn){ for(var i=0;i<list.length;i++){ list[i].addEventListener('click',fn); } }
+  bind(ab,function(e){ a=e.currentTarget.getAttribute('data-a'); render(); });
+  bind(ob,function(e){ o=e.currentTarget.getAttribute('data-o'); render(); });
+  ['lctrl','route','llegend','lstatus'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+
+  // 動きを減らす設定のときは、見出しの線画とたとえの絵の動きを止める。見出しの線画の点は CSS で隠し、
+  // たとえの絵の点は時刻0（cx=324、API の箱の縁）で止まる。止めても、ほかの中身はすべて見える
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var svgs=document.querySelectorAll('.nodeline, .metaphor svg');
+      for(var i=0;i<svgs.length;i++){ svgs[i].setCurrentTime(0); svgs[i].pauseAnimations(); }
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
