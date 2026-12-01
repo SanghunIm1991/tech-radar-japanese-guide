@@ -85,7 +85,7 @@ CLI の `vcluster create` で作るほか、Helm のチャートとしても入�
 
 - **名前空間による分割**: 最も軽い分け方です。CRD などクラスタ全体の設定は分けられません（筆者の見立て）
 - **利用者ごとのクラスタ**: クラウドの管理された Kubernetes を利用者ごとに用意する方法です。隔離は強い代わりに、クラスタの数だけ費用と運用が増えます（筆者の見立て）
-- **Helm・GitOps・Kubernetes**: Radar のこの項目のページで、関連の項目になっています（Helm は2020年10月の版の Tools で Adopt、GitOps は2023年9月の版の Techniques で Assess、Kubernetes は2018年5月の版の Platforms で Adopt。[Radar のページ](https://www.thoughtworks.com/en-us/radar/platforms/vcluster)）。vCluster は Kubernetes の上で動き、Helm のチャートとして入れられ、GitOps の道具の Argo CD・Flux から扱う手順も公式にあります（[配置の基本](https://www.vcluster.com/docs/vcluster/deploy/basics)）
+- **Helm・GitOps・Kubernetes**: Radar のこの項目のページで、関連の項目になっています（Helm は2020年10月の版の Tools で Adopt、GitOps は2023年9月の版の Techniques で Assess、Kubernetes は2018年5月の版の Platforms で Adopt。[Radar のページ](https://www.thoughtworks.com/en-us/radar/platforms/vcluster)）。vCluster は Kubernetes の上で動き、Helm のチャートとして入れられ、Argo CD・Flux から扱う手順も公式にあります（[配置の基本](https://www.vcluster.com/docs/vcluster/deploy/basics)）
 - **Talos Linux**: 自前のクラスタのノードの OS です。プライベートノードのように物理のノードを分ける構成で、土台として組み合わせられます（筆者の見立て。[Talos Linux の解説](talos-linux.md)）
 
 ## 7. Radar での扱い
