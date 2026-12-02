@@ -93,7 +93,7 @@ wiki はただの Markdown のファイルの Git のリポジトリなので、
 - **RAG**: 質問のたびに元の資料を検索する方法。比較の相手（第2節）。規模が大きい場合は組み合わせることもできる（筆者の見立て）
 - **Radar の関連の項目**（この項目の [Radar のページ](https://www.thoughtworks.com/en-us/radar/techniques/agent-maintained-knowledge-bases) の「関連の項目」の欄に載る3つ）:
   - **OpenWiki**: Tools の Trial。コードリポジトリ（や個人の知識のリポジトリ）の wiki をエージェントに書かせ、保守させる道具（[解説](../tools/openwiki.md)）
-  - **Obsidian**: Tools の Assess（Radar の関連の項目の欄の表示による）。この手法で wiki を閲覧する道具（第3節）
+  - **Obsidian**: Vol.35 の項目ではなく、過去の版（2023年4月）の Radar で Tools の Assess（Radar の関連の項目の欄の表示による）。この手法で wiki を閲覧する道具（第3節）
   - **AI-driven documentation sprawl**: Techniques の Caution。この項目のページが、人の手入れを続けないと陥りうる状態として警告している（Radar のページの記述の要旨）。この解説では、その項目の中身は扱いません
 - **AGENTS.md / CLAUDE.md**: エージェントに毎回読ませる指示ファイル。この手法ではスキーマを書く場所になる
 - **Progressive context disclosure**: 索引を先に読み、必要なページだけを開く流れは、この手法と同じ考え方です（[解説](progressive-context-disclosure.md)。筆者の見立て）

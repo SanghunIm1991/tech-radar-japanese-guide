@@ -249,7 +249,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
         <button type="button" class="btn" data-q="upkeep" aria-pressed="true">課題1: 保守の手間</button>
         <button type="button" class="btn" data-q="pile" aria-pressed="false">課題2: 答えが積み上がらない</button>
       </div>
-      <span class="ctrl-lbl">やり方（左は、課題ごとの比べる相手）</span>
+      <span class="ctrl-lbl">やり方（比べる相手は、課題ごとに変わる）</span>
       <div class="toggles" role="group" aria-label="やり方（課題ごとの比べる相手）">
         <button type="button" class="btn" data-w="old" aria-pressed="true">人が書く wiki</button>
         <button type="button" class="btn" data-w="new" aria-pressed="false">エージェントが保守する wiki</button>
@@ -262,7 +262,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
       <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
       <div class="lane" id="l2"></div>
     </div>
-    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: 人が書く wiki では、新しい資料が入るたびに関係するページを探して直す手間がかかり、古くなりがちになる（筆者の見立て）。RAG では、質問のたびに元の資料から探し直し、整理した結果が残らない（Karpathy の指摘）。エージェントが保守する wiki では、資料を取り込むときにエージェントが要約を書き、関係するページを更新し、点検で矛盾や古い記述を探す。質問では、整理済みのページを読んで出典を示して答え、よい答えは新しいページとして戻せる。ただし、Thoughtworks は、個人のメモを組織全体に広げる場面で、人が手入れを続けないと実態とずれていく、と注意している。また、読み違えて書かれた内容が次の土台になりうる（筆者の見立て）。</p></noscript>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: 人が書く wiki では、新しい資料が入るたびに関係するページを探して直す手間がかかり、古くなりがちになる（筆者の見立て）。RAG では、質問のたびに元の資料から探し直し、整理した結果が残らない（Karpathy の指摘）。エージェントが保守する wiki では、資料を取り込むときにエージェントが要約を書き、関係するページを更新し、点検で矛盾や古い記述を探す。質問では、整理済みのページを読んで出典を示して答え、よい答えは新しいページとして戻せる。ただし、Thoughtworks は、個人のメモを組織全体に広げるのはフォルダをエージェントに渡すだけでは済まず、人が手入れを続けないと実態とずれていく、と注意している。また、読み違えて書かれた内容が次の土台になりうる（筆者の見立て）。</p></noscript>
     <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="n"></i>枠だけ＝起きること（色の意味なし）</span><span><i class="g"></i>課題に答える</span><span><i class="s"></i>課題が起きる</span><span><i class="c"></i>条件つき（誤りが残りうる・人の手入れが要る）</span></div>
     <p class="status" id="lstatus" aria-live="polite" hidden></p>
   </section>
@@ -341,7 +341,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
     <h2 id="s-alts">関連技術・代替技術</h2>
     <div class="alts">
       <div class="rel"><b>OpenWiki</b><p>Radar の関連の項目（Tools・Trial）。コードリポジトリ（や個人の知識のリポジトリ）の wiki をエージェントに書かせ、保守させる道具（<a href="../tools/openwiki.html">解説</a>）。</p></div>
-      <div class="rel"><b>Obsidian</b><p>Radar の関連の項目（Tools・Assess。関連の項目の欄の表示による）。この手法で wiki を閲覧する道具。</p></div>
+      <div class="rel"><b>Obsidian</b><p>Radar の関連の項目。Vol.35 の項目ではなく、過去の版（2023年4月）の Radar で Tools の Assess（関連の項目の欄の表示による）。この手法で wiki を閲覧する道具。</p></div>
       <div class="rel"><b>AI-driven documentation sprawl</b><p>Radar の関連の項目（Techniques・Caution）。人の手入れを続けないと陥りうる状態として、この項目のページが警告している。この解説では、その項目の中身は扱いません。</p></div>
       <div class="rel"><b>RAG</b><p>質問のたびに元の資料を検索する方法。比較の相手。規模が大きい場合は組み合わせることもできる（筆者の見立て）。</p></div>
       <div class="rel"><b>Progressive context disclosure</b><p>索引を先に読み、必要なページだけを開く流れは、この手法と同じ考え方（<a href="progressive-context-disclosure.html">解説</a>。筆者の見立て）。</p></div>
@@ -401,8 +401,8 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
   var D={
     'upkeep|old':{l:[['plain','新しい資料が入る','',''],['ng','人（人が書く wiki）','関係するページを探して直し、リンクを張り直す手間がかかる（筆者の見立て）','課題が起きる'],['ng','古いページが残りがち（筆者の見立て）','人が wiki をやめるのは、保守の手間が価値より速く増えるため、と Karpathy は述べている','課題が起きる']],
       msg:'課題1（保守の手間で wiki が古くなる）が起きる形です。'},
-    'upkeep|new':{l:[['plain','新しい資料が入る','',''],['ok','エージェント（取り込み）','要約のページを作り、関係するページを更新する。1つの資料で10〜15ページに手が入ることもある','課題に答える'],['cond','点検と人の手入れ','点検の操作で、ページどうしの矛盾や古い記述を探す。ただし Thoughtworks は、個人のメモを組織全体に広げる場面で、人が手入れを続けないと実態とずれていく、と注意している','条件つき']],
-      msg:'課題1への答えです。手間のかかる作業はエージェントが担いますが、組織全体に広げる場面では、人の手入れが要るという注意があります。'},
+    'upkeep|new':{l:[['plain','新しい資料が入る','',''],['ok','エージェント（取り込み）','要約のページを作り、関係するページを更新する。1つの資料で10〜15ページに手が入ることもある','課題に答える'],['cond','点検と人の手入れ','点検の操作で、ページどうしの矛盾や古い記述を探す。ただし Thoughtworks は、個人のメモを組織全体に広げるのはフォルダをエージェントに渡すだけでは済まず、人が手入れを続けないと実態とずれていく、と注意している','条件つき']],
+      msg:'課題1への答えです。手間のかかる作業はエージェントが担いますが、Thoughtworks は、個人のメモを組織全体に広げるのはフォルダをエージェントに渡すだけでは済まず、人が手入れを続けないと実態とずれていく、と注意しています。'},
     'pile|old':{l:[['plain','質問する','',''],['plain','元の資料のまま','整理した結果を置く場所はなく、元の資料をそのまま検索する（RAG）',''],['ng','毎回、探し直す','質問のたびに元の資料から知識を見つけ直し、整理した結果が積み上がらない（Karpathy の指摘）','課題が起きる']],
       msg:'課題2（答えが積み上がらない）が起きる形です。'},
     'pile|new':{l:[['plain','質問する','',''],['ok','整理済みの wiki','資料を取り込むときに一度整理して残してある。まず索引を読み、関係するページを開く','課題に答える'],['cond','整理済みのページを読んで答える','出典を示して答え、よい答えは新しいページとして wiki に戻せる。ただし、資料を読み違えて書かれた内容も、次の土台になる（筆者の見立て）','条件つき']],
