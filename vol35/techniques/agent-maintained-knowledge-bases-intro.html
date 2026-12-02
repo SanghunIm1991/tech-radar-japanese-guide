@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-maintained knowledge bases 図解ページ（非公式）</title>
+<meta name="description" content="Agent-maintained knowledge bases（エージェントが保守する知識ベース）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（VictoriaMetrics）と同じ部品。試せる図の色は、緑＝課題に答える、赤茶＝課題が起きる、
+   琥珀＝条件つき（誤りが残りうる・人の手入れが要る）、色の意味なし＝起きること。
+   各段には、色と同じ意味の札の文字も出す（色だけで伝えないため）。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --off:#9AA3B5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --off:#6B7690;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+
+/* 見出しの帯。線画は、上の1つの箱（新しい資料）から、並んだ3つの小さな箱（wiki のページ）へ点が配られる様子（文字は置かない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(34px,7vw,72px);line-height:1.1;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.shelfline{display:block;width:100%;height:80px}
+.shelfline .wire{fill:none;stroke:#5B6A8C;stroke-width:2}
+.shelfline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ */
+.metaphor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.metaphor svg{width:100%;height:auto;display:block}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:14px}
+.t-small{fill:var(--sub);font-family:var(--body);font-weight:500;font-size:12px}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図（従来のやり方か、エージェントが保守する wiki か） */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:6px;align-items:stretch}
+.lane{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lane .nm{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+.lane .tag{font-size:12px;font-weight:700;color:var(--ink)}
+.lane b{font-size:15px;line-height:1.5}
+.lane p{font-size:13px;line-height:1.65}
+.lane.ok{border-color:var(--go);background:var(--go-soft)}
+.lane.ng{border-color:var(--stop);background:var(--stop-soft)}
+.lane.cond{border-color:var(--warn);background:var(--warn-soft)}
+.lane.plain{border-color:var(--line)}
+.status{font-size:15px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.n{border:2px solid var(--line)} .legend i.g{background:var(--go)} .legend i.s{background:var(--stop)} .legend i.c{background:var(--warn)}
+
+/* 仕組み */
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.part{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.part b{font-family:var(--display);font-size:18px}
+.part p{font-size:14px;line-height:1.7}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font-size:15px}
+h3.sub-h{font-size:20px}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・道具の例・関連のカード */
+.decide,.alts,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+.rel .form{font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+/* 評価（推移の年表。矢印は使わない。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .metaphor,.two,.terms,.parts{grid-template-columns:minmax(0,1fr)}
+  .pair,.lanes{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="agent-maintained-knowledge-bases.html">Agent-maintained knowledge bases の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>TECHNIQUES</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Agent-maintained knowledge bases</h1>
+    <p class="name-hint">名前の手がかり: <span>Agent-maintained</span> エージェントが保守する ＋ <span>knowledge bases</span> 知識を蓄えたもの</p>
+    <p class="lead">チームの知識を、互いにリンクで結んだただのテキストファイル（Markdown）の集まりとして持ち、その書き足しや整理をコーディングエージェントに任せる手法</p>
+    <svg class="shelfline" viewBox="0 0 960 80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="上の1つの箱（新しい資料）から、並んだ3つの小さな箱（wiki のページ）へ点が配られていく絵">
+      <rect class="shape" x="430" y="6" width="100" height="26" rx="5"/>
+      <path class="wire" d="M480 32 V46 H330 V56 M480 46 V56 M480 46 H630 V56"/>
+      <rect class="shape" x="290" y="56" width="80" height="20" rx="4"/>
+      <rect class="shape" x="440" y="56" width="80" height="20" rx="4"/>
+      <rect class="shape" x="590" y="56" width="80" height="20" rx="4"/>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="32"><animate attributeName="cy" dur="3s" repeatCount="indefinite" values="32;56;56" keyTimes="0;0.5;1"/></circle>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="46"><animate attributeName="cx" dur="3s" begin="-1s" repeatCount="indefinite" values="480;330;330;330" keyTimes="0;0.4;0.6;1"/><animate attributeName="cy" dur="3s" begin="-1s" repeatCount="indefinite" values="46;46;56;56" keyTimes="0;0.4;0.6;1"/></circle>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="46"><animate attributeName="cx" dur="3s" begin="-2s" repeatCount="indefinite" values="480;630;630;630" keyTimes="0;0.4;0.6;1"/><animate attributeName="cy" dur="3s" begin="-2s" repeatCount="indefinite" values="46;46;56;56" keyTimes="0;0.4;0.6;1"/></circle>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <svg viewBox="0 0 520 260" role="img" aria-label="左の「資料」の箱から、中央の「司書（エージェント）」の箱へ資料が渡り、右の3つの箱（要約のページ・関連のページ・索引）が書かれたり更新されたりする様子。下に、人は資料を選び、質問し、確かめる役という注記">
+        <rect x="20" y="100" width="120" height="52" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="80" y="122" text-anchor="middle" class="t-plain">資料</text>
+        <text x="80" y="142" text-anchor="middle" class="t-small">人が選ぶ</text>
+        <rect x="200" y="100" width="120" height="52" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+        <text x="260" y="122" text-anchor="middle" class="t-plain">司書</text>
+        <text x="260" y="142" text-anchor="middle" class="t-small">（エージェント）</text>
+        <path d="M140 126 H200 M320 126 H350 M350 58 V204 M350 58 H380 M350 130 H380 M350 204 H380" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="380" y="40" width="120" height="36" rx="5" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="440" y="63" text-anchor="middle" class="t-small">要約のページ</text>
+        <rect x="380" y="112" width="120" height="36" rx="5" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="440" y="135" text-anchor="middle" class="t-small">関連のページ</text>
+        <rect x="380" y="186" width="120" height="36" rx="5" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="440" y="209" text-anchor="middle" class="t-small">索引（index.md）</text>
+        <text x="260" y="248" text-anchor="middle" class="t-small">人は、資料を選び、質問し、出来を確かめる</text>
+        <circle r="4" fill="var(--ink)" cx="140" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="140;200;200" keyTimes="0;0.4;1"/></circle>
+        <circle r="4" fill="var(--ink)" cx="320" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="320;320;380;380" keyTimes="0;0.4;0.8;1"/></circle>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">たとえるなら（筆者の見立て）</div>
+        <p class="big" id="s-meta">資料を受け取るたびに、司書が要約を書き、索引を更新してくれる社内の百科事典</p>
+        <p>資料を受け取るたびに、担当の司書が要約を書き、関係する項目の説明を書き直し、索引を更新してくれる社内の百科事典です。人は資料を選び、質問をし、出来を確かめる役に回ります。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">2つの課題と、この手法の答え</h2>
+    <p class="lead-note">従来の wiki と、質問のたびに検索する RAG（検索拡張生成）で起きる課題と、この手法の答えを対で並べています。課題の整理は Andrej Karpathy の文書（LLM Wiki）と筆者の見立てによります。答えは、その文書が説明する型で示します。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>保守の手間で、wiki が古くなる</h3><p>新しい資料が入るたびに、関係するページを探して直し、リンクを張り直す手間がかかる。人が wiki をやめるのは、この手間が価値より速く増えるため、と Karpathy は述べている。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>手間のかかる作業を、人ではなくエージェントに任せる</h3><p>取り込みで関係するページを更新し、点検で矛盾や古い記述を探す。人は資料の選定・分析の方向づけ・質問に回る。ただし、手入れの手間が本当に減るかは、使う側の条件による（筆者の見立て）。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>質問のたびに探し直すので、答えが積み上がらない</h3><p>RAG は、質問のたびに元の資料から知識を見つけ直す。整理した結果が残らない、と Karpathy は指摘している。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>資料を取り込むときに一度整理して、wiki に残す</h3><p>次の質問では、整理済みのページを読む。よい答えは新しいページとして wiki に戻せるので、比較や考察も残る。</p></div>
+      </div>
+    </div>
+    <p class="hint"><a href="#s-lab">「試してみる」の図</a>で、課題ごとに、従来のやり方とこの手法を比べられます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 従来のやり方か、エージェントが保守する wiki か</h2>
+    <p class="hint">2つの課題への答えを確かめる図です。課題を選び、やり方を切り替えると、起きること・知識の置き場・次に使うときの段が変わります。従来のやり方の様子は筆者の見立てと Karpathy の指摘で、この手法の様子は Karpathy の文書が説明する型で示します（一部に筆者の見立てを含み、その箇所に明記しています）。図は筆者が簡略化して整理したものです。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <span class="ctrl-lbl">課題</span>
+      <div class="toggles" role="group" aria-label="課題">
+        <button type="button" class="btn" data-q="upkeep" aria-pressed="true">課題1: 保守の手間</button>
+        <button type="button" class="btn" data-q="pile" aria-pressed="false">課題2: 答えが積み上がらない</button>
+      </div>
+      <span class="ctrl-lbl">やり方（左は、課題ごとの比べる相手）</span>
+      <div class="toggles" role="group" aria-label="やり方（課題ごとの比べる相手）">
+        <button type="button" class="btn" data-w="old" aria-pressed="true">人が書く wiki</button>
+        <button type="button" class="btn" data-w="new" aria-pressed="false">エージェントが保守する wiki</button>
+      </div>
+    </div>
+    <div class="lanes" id="lanes" hidden>
+      <div class="lane" id="l0"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="lane" id="l1"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="lane" id="l2"></div>
+    </div>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: 人が書く wiki では、新しい資料が入るたびに関係するページを探して直す手間がかかり、古くなりがちになる（筆者の見立て）。RAG では、質問のたびに元の資料から探し直し、整理した結果が残らない（Karpathy の指摘）。エージェントが保守する wiki では、資料を取り込むときにエージェントが要約を書き、関係するページを更新し、点検で矛盾や古い記述を探す。質問では、整理済みのページを読んで出典を示して答え、よい答えは新しいページとして戻せる。ただし、Thoughtworks は、個人のメモを組織全体に広げる場面で、人が手入れを続けないと実態とずれていく、と注意している。また、読み違えて書かれた内容が次の土台になりうる（筆者の見立て）。</p></noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="n"></i>枠だけ＝起きること（色の意味なし）</span><span><i class="g"></i>課題に答える</span><span><i class="s"></i>課題が起きる</span><span><i class="c"></i>条件つき（誤りが残りうる・人の手入れが要る）</span></div>
+    <p class="status" id="lstatus" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="s-mech">
+    <h2 id="s-mech">3つの層・3つの操作・索引とログ（Karpathy の型）</h2>
+    <p class="hint">2つの課題への答えは、この作りの上に成り立ちます（課題1＝取り込みと点検、課題2＝取り込みと質問。筆者の整理）。Karpathy 自身、この文書は細部を決めない抽象的な型だと断っています。</p>
+    <h3 class="sub-h">3つの層</h3>
+    <div class="parts">
+      <div class="part"><b>元の資料</b><p>記事・論文・画像・データのファイルなど、人が選んだ資料。エージェントは読むだけで、書き換えない。</p></div>
+      <div class="part"><b>wiki</b><p>エージェントが書き、保守する Markdown のページの集まり。資料の要約、人物や概念ごとのページ、比較、全体の概要などからなる。人は主に読む側に回る。</p></div>
+      <div class="part"><b>スキーマ（決まりごと）</b><p>wiki の構成や書き方、作業の手順を定めた文書。Claude Code なら <code>CLAUDE.md</code>、Codex なら <code>AGENTS.md</code> に書く。人とエージェントで少しずつ育てていく。</p></div>
+    </div>
+    <h3 class="sub-h">3つの操作</h3>
+    <ol class="steps">
+      <li><b>取り込み（ingest）</b>: 新しい資料を読み、要約のページを作り、関係するページを更新する。1つの資料で10〜15ページに手が入ることもある</li>
+      <li><b>質問（query）</b>: wiki を探して関係するページを読み、出典を示して答える。よい答えは、新しいページとして wiki に戻せる</li>
+      <li><b>点検（lint）</b>: ときどき wiki 全体を見直し、ページどうしの矛盾、古くなった記述、どこからもリンクされていないページ、足りないリンクなどを探す</li>
+    </ol>
+    <h3 class="sub-h">索引とログ</h3>
+    <ul>
+      <li><code>index.md</code>: 全ページの一覧と1行の要約。取り込みのたびに更新し、質問のときはまずこれを読む。資料が100件程度・ページが数百程度までなら、この索引だけで十分に機能し、ベクトル検索の仕組みを用意せずに済む、と Karpathy はしている。それより大きくなったら、検索の道具を足すことを勧めている</li>
+      <li><code>log.md</code>: いつ何をしたかを時系列で追記していく記録</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="s-tools">
+    <h2 id="s-tools">実現するための道具の例</h2>
+    <p class="lead-note">この手法を実現するときに使える道具の例です（推奨でも網羅でもありません。詳しい解説の確認日の時点のものです）。OpenWiki は Radar の同じ版（Vol.35）にも載っています。OpenWiki と Obsidian は、この項目の Radar のページの関連の項目の欄にも載っています。</p>
+    <div class="tools">
+      <div class="rel"><b><a href="https://code.claude.com/docs/en/memory">Claude Code</a></b><span class="form">コーディングエージェント（商用の製品）</span><p>wiki を書き、保守するエージェント。<code>CLAUDE.md</code> を毎回の作業の初めに読むので、スキーマ（決まりごと）を置く場所になる。</p></div>
+      <div class="rel"><b><a href="https://obsidian.md/license">Obsidian</a></b><span class="form">アプリ（個人・商用とも無料で使える。有料の機能は任意）</span><p>保管庫のノートを普通の Markdown のファイルとして保存し、<code>[[ノート名]]</code> のリンクやバックリンクで閲覧できる。</p></div>
+      <div class="rel"><b><a href="https://github.com/tobi/qmd">qmd</a></b><span class="form">OSS（MIT）</span><p>Markdown のノートや文書を手元で検索する道具。全文検索・ベクトル検索・再ランキングを組み合わせ、CLI と MCP サーバーの両方で使える。索引だけでは足りない規模になったときの検索の道具の例（Karpathy の文書が挙げる）。</p></div>
+      <div class="rel"><b><a href="https://github.com/langchain-ai/openwiki">OpenWiki</a></b><span class="form">OSS（MIT）</span><p>コマンドラインの道具。コードリポジトリの中に Markdown の wiki を作り、<code>openwiki --update</code> などで更新する。更新は既定では自動ではなく、CI での定期実行もできる（<a href="../tools/openwiki.html">OpenWiki の詳しい解説</a>）。</p></div>
+    </div>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: 元の資料と、それを使う人・エージェントの間に置く「整理済みの知識の層」。データ基盤でいえば、生のデータをそのまま検索するのではなく、加工した集計の表を作っておくのに近い発想（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>知識が積み上がる</b>: 一度した整理や比較が残り、次の質問で使える（Karpathy の説明）</li>
+          <li><b>人も読める</b>: 中身は普通の Markdown なので、エディタで開いて確かめ、直せる（筆者の見立て）</li>
+          <li><b>差分で追える</b>: Git で管理すれば、エージェントが何をどう書き換えたかを差分で確かめ、まずい変更を戻せる（筆者の見立て）</li>
+          <li><b>仕組みが軽い</b>: 中規模までは、専用の検索の基盤が要らない（Karpathy の説明）</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>誤りが残り、広がる</b>: エージェントが資料を読み違えて書いた内容は、次の取り込みや質問の土台になる。整理した結果を信じて使うので、誤りが見つかりにくい（筆者の見立て）</li>
+          <li><b>規模の壁</b>: 索引だけで回るのは中規模までで、その先は検索の道具が要る</li>
+          <li><b>費用</b>: 1つの資料の取り込みで多くのページを読み書きするため、トークンを多く使う（筆者の見立て）</li>
+          <li><b>アクセス権</b>: ファイルの集まりなので、細かい閲覧権限をかけにくい。見てよい人が違う情報を1つの wiki に混ぜると、エージェントの答えを通して漏れうる（筆者の見立て）</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える5つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました（筆者の整理）。</p>
+    <div class="decide">
+      <div class="dq"><b>規模は？</b><p>個人やチームの範囲から始める。組織全体に広げるなら、書き方の決まり、持ち主、点検の頻度を先に決める（筆者の見立て）。</p></div>
+      <div class="dq"><b>人の役割は？</b><p>資料を選ぶ、質問する、エージェントの変更を確かめる、を誰が担うかを決める。</p></div>
+      <div class="dq"><b>変更の確かめ方は？</b><p>エージェントの変更を、コードと同じくレビューしてから取り込むかどうか（筆者の見立て）。</p></div>
+      <div class="dq"><b>入れてよい情報は？</b><p>秘密情報や個人情報を資料に含めない、または置き場所を分ける（筆者の見立て）。</p></div>
+      <div class="dq"><b>依存先は？</b><p>Markdown と Git だけで成り立つので、特定の製品に縛られにくい。Obsidian は閲覧を便利にする道具で、必須ではない（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <div class="alts">
+      <div class="rel"><b>OpenWiki</b><p>Radar の関連の項目（Tools・Trial）。コードリポジトリ（や個人の知識のリポジトリ）の wiki をエージェントに書かせ、保守させる道具（<a href="../tools/openwiki.html">解説</a>）。</p></div>
+      <div class="rel"><b>Obsidian</b><p>Radar の関連の項目（Tools・Assess。関連の項目の欄の表示による）。この手法で wiki を閲覧する道具。</p></div>
+      <div class="rel"><b>AI-driven documentation sprawl</b><p>Radar の関連の項目（Techniques・Caution）。人の手入れを続けないと陥りうる状態として、この項目のページが警告している。この解説では、その項目の中身は扱いません。</p></div>
+      <div class="rel"><b>RAG</b><p>質問のたびに元の資料を検索する方法。比較の相手。規模が大きい場合は組み合わせることもできる（筆者の見立て）。</p></div>
+      <div class="rel"><b>Progressive context disclosure</b><p>索引を先に読み、必要なページだけを開く流れは、この手法と同じ考え方（<a href="progressive-context-disclosure.html">解説</a>。筆者の見立て）。</p></div>
+      <div class="rel"><b>代替: 人が書く wiki</b><p>書き手と保守の時間を確保できるなら、従来どおりでよい（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>Radar のページの推移には、今回の版だけが載っている。新規か移動かは明記なし</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、Karpathy の LLM Wiki を手本に、チームで1つの知識ベースを共有し、職種の違う人とエージェントが同じものを参照する使い方を自社の複数のチームで実践しており、情報がつながって引き出しやすくなったと報告しています。一方で、個人のメモを組織全体に広げるのはフォルダをエージェントに渡すだけでは済まず、人が手入れを続けないと実態とずれていく点を注意しています。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>知識ベース</summary><p class="etym"><span class="w">knowledge base</span> ＝ 知識 ＋ 土台</p><p>組織やチームの知識を、探して使えるようにまとめたもの。</p></details>
+      <details><summary>コーディングエージェント</summary><p class="etym"><span class="w">coding agent</span> ＝ コードを書く ＋ 代わりに動くもの</p><p>ファイルの読み書きやコマンドの実行を自分で行いながら、作業を何段階も進める AI の仕組み。</p></details>
+      <details><summary>LLM（大規模言語モデル）</summary><p class="etym"><span class="w">Large Language Model</span> ＝ 大きな ＋ 言語の ＋ 模型</p><p>大量の文章で学習し、文章を読んで続きを作り出す AI のモデル。</p></details>
+      <details><summary>Markdown</summary><p>見出しや箇条書きを、<code>#</code> や <code>-</code> などの記号で書く、簡単な書式のテキスト。</p></details>
+      <details><summary>RAG（検索拡張生成）</summary><p class="etym"><span class="w">Retrieval-Augmented Generation</span> ＝ 検索で補強した生成</p><p>質問に関係のある文書を検索し、その部分を LLM に渡して答えさせる手法。</p></details>
+      <details><summary>ベクトル検索</summary><p class="etym"><span class="w">vector search</span> ＝ 数値の並び（ベクトル）で探す</p><p>文章を数値の並びに変え、意味が近いものを探す検索の方法。RAG でよく使う。</p></details>
+      <details><summary>スキーマ</summary><p class="etym"><span class="w">schema</span> ＝ 図式・枠組み</p><p>ここでは、wiki の構成・書き方・作業の手順を定めた決まりごとの文書。</p></details>
+      <details><summary>取り込み（ingest）</summary><p class="etym"><span class="w">ingest</span> ＝ 取り込む</p><p>新しい資料を読み、wiki に反映する操作。</p></details>
+      <details><summary>保管庫（vault）</summary><p class="etym"><span class="w">vault</span> ＝ 金庫室・保管庫</p><p>Obsidian が扱うノートを入れておく、手元のフォルダ。</p></details>
+      <details><summary>バックリンク</summary><p class="etym"><span class="w">backlink</span> ＝ 逆向きの ＋ リンク</p><p>あるノートを指しているほかのノートからのリンク。どこから参照されているかが分かる。</p></details>
+      <details><summary>Git</summary><p>ファイルの変更の履歴を記録し、差分の確認や元に戻す操作ができる仕組み。</p></details>
+      <details><summary>トークン</summary><p class="etym"><span class="w">token</span> ＝ しるし・小片</p><p>LLM が文章を数える単位。多くのサービスの料金はトークンの数で決まる。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="agent-maintained-knowledge-bases.html">Agent-maintained knowledge bases の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-12-02。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/techniques/agent-maintained-knowledge-bases">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 中身は詳しい解説の第2節・第3節（第2節の課題への答え）・第4節による（筆者の整理。簡略化）
+  var NM={upkeep:['起きること','保守をするのは','その後'],pile:['起きること','知識の置き場','答えるとき']};
+  // [クラス, 題, 文, 札]。クラス: ok＝緑（課題に答える）、ng＝赤茶（課題が起きる）、cond＝琥珀（条件つき。誤りが残りうる・人の手入れが要る）、plain＝色の意味なし。
+  // 札は画面にも読み上げにも出す
+  var D={
+    'upkeep|old':{l:[['plain','新しい資料が入る','',''],['ng','人（人が書く wiki）','関係するページを探して直し、リンクを張り直す手間がかかる（筆者の見立て）','課題が起きる'],['ng','古いページが残りがち（筆者の見立て）','人が wiki をやめるのは、保守の手間が価値より速く増えるため、と Karpathy は述べている','課題が起きる']],
+      msg:'課題1（保守の手間で wiki が古くなる）が起きる形です。'},
+    'upkeep|new':{l:[['plain','新しい資料が入る','',''],['ok','エージェント（取り込み）','要約のページを作り、関係するページを更新する。1つの資料で10〜15ページに手が入ることもある','課題に答える'],['cond','点検と人の手入れ','点検の操作で、ページどうしの矛盾や古い記述を探す。ただし Thoughtworks は、個人のメモを組織全体に広げる場面で、人が手入れを続けないと実態とずれていく、と注意している','条件つき']],
+      msg:'課題1への答えです。手間のかかる作業はエージェントが担いますが、組織全体に広げる場面では、人の手入れが要るという注意があります。'},
+    'pile|old':{l:[['plain','質問する','',''],['plain','元の資料のまま','整理した結果を置く場所はなく、元の資料をそのまま検索する（RAG）',''],['ng','毎回、探し直す','質問のたびに元の資料から知識を見つけ直し、整理した結果が積み上がらない（Karpathy の指摘）','課題が起きる']],
+      msg:'課題2（答えが積み上がらない）が起きる形です。'},
+    'pile|new':{l:[['plain','質問する','',''],['ok','整理済みの wiki','資料を取り込むときに一度整理して残してある。まず索引を読み、関係するページを開く','課題に答える'],['cond','整理済みのページを読んで答える','出典を示して答え、よい答えは新しいページとして wiki に戻せる。ただし、資料を読み違えて書かれた内容も、次の土台になる（筆者の見立て）','条件つき']],
+      msg:'課題2への答えです。整理した結果を信じて使うので、誤りが見つかりにくい点は注意が要ります（筆者の見立て）。'}
+  };
+  var q='upkeep', w='old';
+  var qb=document.querySelectorAll('#lctrl [data-q]'), wb=document.querySelectorAll('#lctrl [data-w]');
+  function label(list,attr,val){ for(var i=0;i<list.length;i++){ if(list[i].getAttribute(attr)===val) return list[i].textContent; } return ''; }
+  function render(){
+    for(var i=0;i<qb.length;i++){ qb[i].setAttribute('aria-pressed',String(qb[i].getAttribute('data-q')===q)); }
+    for(var j=0;j<wb.length;j++){ wb[j].setAttribute('aria-pressed',String(wb[j].getAttribute('data-w')===w)); if(wb[j].getAttribute('data-w')==='old'){ wb[j].textContent=(q==='upkeep'?'人が書く wiki':'RAG（質問のたびに検索）'); } }
+    var d=D[q+'|'+w], said=[], nm=NM[q];
+    for(var k=0;k<3;k++){
+      var s=d.l[k], box=document.getElementById('l'+k);
+      box.className='lane '+s[0]; box.textContent='';
+      var n=document.createElement('span'); n.className='nm'; n.textContent=nm[k];
+      box.appendChild(n);
+      if(s[3]){ var t=document.createElement('span'); t.className='tag'; t.textContent='【'+s[3]+'】'; box.appendChild(t); }
+      var b=document.createElement('b'); b.textContent=s[1];
+      box.appendChild(b);
+      if(s[2]){ var p=document.createElement('p'); p.textContent=s[2]; box.appendChild(p); }
+      said.push(nm[k]+(s[3]?'（'+s[3]+'）':'')+': '+s[1]+'。'+(s[2]?s[2]+'。':''));
+    }
+    document.getElementById('lstatus').textContent=label(qb,'data-q',q)+'。やり方: '+label(wb,'data-w',w)+'。 '+said.join(' ')+' '+d.msg;
+  }
+  for(var i=0;i<qb.length;i++){ qb[i].addEventListener('click',function(e){ q=e.currentTarget.getAttribute('data-q'); render(); }); }
+  for(var j=0;j<wb.length;j++){ wb[j].addEventListener('click',function(e){ w=e.currentTarget.getAttribute('data-w'); render(); }); }
+  ['lctrl','lanes','llegend','lstatus'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+
+  // 動きを減らす設定のときは、見出しの線画とたとえの絵の動きを止める。止めても、ほかの中身はすべて見える
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var svgs=document.querySelectorAll('.shelfline, .metaphor svg');
+      for(var m=0;m<svgs.length;m++){ svgs[m].setCurrentTime(0); svgs[m].pauseAnimations(); }
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
