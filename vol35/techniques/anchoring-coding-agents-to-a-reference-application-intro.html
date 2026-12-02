@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anchoring coding agents to a reference application 図解ページ（非公式）</title>
+<meta name="description" content="Anchoring coding agents to a reference application（コーディングエージェントを参照用のアプリにつなぎとめる）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（VictoriaMetrics）と同じ部品。試せる図の色は、緑＝課題に答える、赤茶＝課題が起きる、
+   琥珀＝条件つき（人の確認が要る・結果が毎回同じとは限らない・見本の持ち主が要る）、色の意味なし＝起きること。
+   各段には、色と同じ意味の札の文字も出す（色だけで伝えないため）。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --off:#9AA3B5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --off:#6B7690;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+
+/* 見出しの帯。線画は、並んだ3つの小さな箱（サービス）から、1つの箱（参照用のアプリ）へ点が見比べに行く様子（ひな形の配布には見せない。文字は置かない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(30px,6vw,60px);line-height:1.15;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.shelfline{display:block;width:100%;height:80px}
+.shelfline .wire{fill:none;stroke:#5B6A8C;stroke-width:2}
+.shelfline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ */
+.metaphor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.metaphor svg{width:100%;height:auto;display:block}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:14px}
+.t-small{fill:var(--sub);font-family:var(--body);font-weight:500;font-size:12px}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図（ひな形だけ・貼ったコードか、参照用のアプリか） */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:6px;align-items:stretch}
+.lane{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lane .nm{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+.lane .tag{font-size:12px;font-weight:700;color:var(--ink)}
+.lane b{font-size:15px;line-height:1.5}
+.lane p{font-size:13px;line-height:1.65}
+.lane.ok{border-color:var(--go);background:var(--go-soft)}
+.lane.ng{border-color:var(--stop);background:var(--stop-soft)}
+.lane.cond{border-color:var(--warn);background:var(--warn-soft)}
+.lane.plain{border-color:var(--line)}
+.status{font-size:15px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.n{border:2px solid var(--line)} .legend i.g{background:var(--go)} .legend i.s{background:var(--stop)} .legend i.c{background:var(--warn)}
+
+/* 仕組み */
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.part{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.part b{font-family:var(--display);font-size:18px}
+.part p{font-size:14px;line-height:1.7}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font-size:15px}
+h3.sub-h{font-size:20px}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・道具の例・関連のカード */
+.decide,.alts,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+.rel .form{font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+/* 評価（推移の年表。矢印は使わない。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .metaphor,.two,.terms,.parts{grid-template-columns:minmax(0,1fr)}
+  .pair,.lanes{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="anchoring-coding-agents-to-a-reference-application.html">Anchoring coding agents to a reference application の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>TECHNIQUES</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Anchoring coding agents to a reference application</h1>
+    <p class="name-hint">名前の手がかり: <span>Anchoring</span> 錨（いかり）で固定する ＋ <span>coding agents</span> コードを書く AI ＋ <span>reference application</span> 参照用のアプリ</p>
+    <p class="lead">組織の「正しい書き方」の見本として、実際にビルドして動かせる参照用のアプリをコーディングエージェントに見せ、手元のコードとのずれを見つけて直させる手法</p>
+    <svg class="shelfline" viewBox="0 0 960 80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="1つの箱（参照用のアプリ）と、並んだ3つの小さな箱（サービス）の間を、点が小さな箱から1つの箱へ集まるように動く絵">
+      <rect class="shape" x="430" y="6" width="100" height="26" rx="5"/>
+      <path class="wire" d="M480 32 V46 H330 V56 M480 46 V56 M480 46 H630 V56"/>
+      <rect class="shape" x="290" y="56" width="80" height="20" rx="4"/>
+      <rect class="shape" x="440" y="56" width="80" height="20" rx="4"/>
+      <rect class="shape" x="590" y="56" width="80" height="20" rx="4"/>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="32"><animate attributeName="cy" dur="3s" repeatCount="indefinite" values="56;32;32" keyTimes="0;0.5;1"/></circle>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="46"><animate attributeName="cx" dur="3s" begin="-1s" repeatCount="indefinite" values="330;330;480;480" keyTimes="0;0.4;0.6;1"/><animate attributeName="cy" dur="3s" begin="-1s" repeatCount="indefinite" values="56;46;46;32" keyTimes="0;0.4;0.6;1"/></circle>
+      <circle r="4" fill="#F4F6FA" cx="480" cy="46"><animate attributeName="cx" dur="3s" begin="-2s" repeatCount="indefinite" values="630;630;480;480" keyTimes="0;0.4;0.6;1"/><animate attributeName="cy" dur="3s" begin="-2s" repeatCount="indefinite" values="56;46;46;32" keyTimes="0;0.4;0.6;1"/></circle>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <svg viewBox="0 0 520 260" role="img" aria-label="参照用のアプリ、エージェント、対象のサービスの3つの箱。参照用のアプリとサービスからエージェントへ情報が渡り、エージェントからずれの報告の箱が出る。人が報告を確かめてから直すという注記">
+        <rect x="20" y="100" width="120" height="52" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="80" y="122" text-anchor="middle" class="t-plain">参照用のアプリ</text>
+        <text x="80" y="142" text-anchor="middle" class="t-small">動く見本</text>
+        <rect x="200" y="100" width="120" height="52" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+        <text x="260" y="122" text-anchor="middle" class="t-plain">エージェント</text>
+        <text x="260" y="142" text-anchor="middle" class="t-small">見比べる</text>
+        <rect x="380" y="100" width="120" height="52" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="440" y="122" text-anchor="middle" class="t-plain">対象のサービス</text>
+        <text x="440" y="142" text-anchor="middle" class="t-small">手元のコード</text>
+        <path d="M140 126 H200 M380 126 H320 M260 152 V180" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="200" y="180" width="120" height="36" rx="5" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="260" y="203" text-anchor="middle" class="t-small">ずれの報告</text>
+        <text x="260" y="244" text-anchor="middle" class="t-small">人が、報告を確かめてから直す</text>
+        <circle r="4" fill="var(--ink)" cx="140" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="140;200;200" keyTimes="0;0.4;1"/></circle>
+        <circle r="4" fill="var(--ink)" cx="380" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="380;320;320" keyTimes="0;0.4;1"/></circle>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">たとえるなら（筆者の見立て）</div>
+        <p class="big" id="s-meta">「この見本の文書と同じ形にそろえて」と頼める、いつも最新の見本</p>
+        <p>文章の書き方を口頭のルールで伝えるのではなく、いつも最新に保たれた見本の文書を手元に置き、「これと同じ形にそろえて」と頼むようなものです。見本そのものが動くので、少なくともコンパイルできるかは確かめられます。</p>
+        <p class="hint">絵は、課題1への答えの流れ（ずれの報告→人の確認→修正）を、簡略化して描いたものです。報告までを箱で、人の確認のあとの修正を注記で示しています（筆者の整理）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">2つの課題と、この手法の答え</h2>
+    <p class="lead-note">ひな形から作ったサービスと、手本を指示のファイルに貼る方法で起きる課題と、この手法の答えを対で並べています。課題は Birgitta Böckeler（Thoughtworks）の記事によります。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>作ったあとのサービスに、ひな形の更新を届けにくい。時間とともにずれる</h3><p>ひな形をあとで更新しても、すでに作ったサービスへ反映するのは面倒。コードを書き足すうちに、推奨の書き方からずれていく（ドリフト）。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>参照用のアプリの差分を手がかりに、ずれを報告させ、人が確かめて直す</h3><p>最新のコミットの差分から、対象のサービスのずれを調べさせる。人が報告を確かめたうえで、エージェントに直させる。実験は比較的単純な例で、効果を数字で示した結果はない。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>指示のファイルに貼った手本のコードは、コンパイルできるか分からない</h3><p>手本のコードを指示のファイル（Markdown）に貼ると、そのコードが本当にコンパイルできるのか分からない。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>手本を、ビルドして動かせる参照用のアプリに置く</h3><p>見本のコードを参照用のアプリから、エージェントに渡す。動くアプリなので、コンパイルできるかを確かめられる。記事の例では、渡す経路は筆者が自作した MCP サーバー。</p></div>
+      </div>
+    </div>
+    <p class="hint"><a href="#s-lab">「試してみる」の図</a>で、課題ごとに、従来のやり方とこの手法を比べられます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 従来のやり方か、参照用のアプリにつなぎとめるか</h2>
+    <p class="hint">2つの課題への答えを確かめる図です。課題を選び、やり方を切り替えると、3つの段（段の名前は課題ごとに変わります）の中身が変わります。従来のやり方の様子は Böckeler の記事の指摘で、この手法の様子は記事の実験の型で示します（一部に筆者の見立てを含み、その箇所に明記しています）。図は筆者が簡略化して整理したものです。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <span class="ctrl-lbl">課題</span>
+      <div class="toggles" role="group" aria-label="課題">
+        <button type="button" class="btn" data-q="drift" aria-pressed="true">課題1: 更新が届かず、ずれる</button>
+        <button type="button" class="btn" data-q="sample" aria-pressed="false">課題2: 貼った手本がコンパイルできるか分からない</button>
+      </div>
+      <span class="ctrl-lbl">やり方（比べる相手は、課題ごとに変わる）</span>
+      <div class="toggles" role="group" aria-label="やり方（課題ごとの比べる相手）">
+        <button type="button" class="btn" data-w="old" aria-pressed="true">ひな形だけ</button>
+        <button type="button" class="btn" data-w="new" aria-pressed="false">参照用のアプリにつなぎとめる</button>
+      </div>
+    </div>
+    <div class="lanes" id="lanes" hidden>
+      <div class="lane" id="l0"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="lane" id="l1"></div>
+      <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+      <div class="lane" id="l2"></div>
+    </div>
+    <noscript><p class="hint">この図はスクリプトで動かします。例の要約: ひな形だけの場合、ひな形をあとで更新しても、作ったサービスへ反映するのは面倒で、時間とともに推奨の書き方からずれる（Böckeler の指摘）。参照用のアプリにつなぎとめる場合、最新のコミットの差分を手がかりに、エージェントが対象のサービスのずれを報告し、人が報告を確かめたうえで、エージェントが直す。実験は比較的単純な例で、効果を数字で示した結果はない。また、結果が毎回同じとは限らず、決まった手順で直せる単純な変更は、OpenRewrite のような道具を先に考える（筆者の見立てを含む）。手本を指示のファイルに貼る場合、そのコードが本当にコンパイルできるのか分からない。参照用のアプリに置けば、ビルドして、コンパイルできるかを確かめられる。ただし、見本のアプリを保守する持ち主が要る（筆者の見立て。トレードオフの節）。</p></noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="n"></i>枠だけ＝起きることなどの経過（色の意味なし）</span><span><i class="g"></i>課題に答える</span><span><i class="s"></i>課題が起きる</span><span><i class="c"></i>条件つき（人の確認・向き不向きなどの条件が要る）</span></div>
+    <p class="status" id="lstatus" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="s-mech">
+    <h2 id="s-mech">3つの部品と、ずれの見つけ方・直し方</h2>
+    <p class="hint">2つの課題への答えは、この作りの上に成り立ちます（課題1＝差分を手がかりにした報告と修正、課題2＝動く参照用のアプリ。筆者の整理）。例は Böckeler の記事の実験によります。</p>
+    <h3 class="sub-h">3つの部品</h3>
+    <div class="parts">
+      <div class="part"><b>参照用のアプリ</b><p>ひな形と同じように、ビルドして実行できるアプリ。記事の例は Spring Boot のアプリで、データの読み書き（repository）・業務の処理（service）・外からの要求の受け口（controller）の層ごとの見本が入っている。</p></div>
+      <div class="part"><b>MCP サーバー</b><p>AI のアプリと外部のツールやデータをつなぐ共通の約束事（MCP）に沿った、見本のコードをエージェントに渡す仕組み。記事では筆者が自作し、ずれの実験のために、参照用のアプリのコミットと差分も取り出せるようにした。</p></div>
+      <div class="part"><b>対象のサービス</b><p>エージェントが、参照用のアプリとの違いを調べる相手のサービス（手元のコード）。</p></div>
+    </div>
+    <h3 class="sub-h">ずれの見つけ方と直し方（人の確認を間に挟む）</h3>
+    <ol class="steps">
+      <li><b>ずれの報告</b>: エージェントが参照用のアプリの最新のコミットを取り出し、その差分を手がかりに、対象のサービスのコードを調べて、ずれの報告を作る</li>
+      <li><b>人が確かめる</b>: 人が報告を読み、関係のない指摘を消すなどして直す</li>
+      <li><b>直す</b>: 確かめた報告をもとに、エージェントにずれを埋めるコードを書かせる</li>
+    </ol>
+    <p>記事の実験では、参照用のアプリの controller にログの出力（<code>@Slf4j</code> と <code>log.debug</code>）を足し、対象のアプリでそれが足りないことを見つけられるかを試しました。単に「controller どうしを比べて」と頼むと、関係のない比較が大量に出ましたが、コミットを手がかりにすると、確かめる範囲を絞れて効果があった、と記事は述べています（数字での結果はありません）。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-tools">
+    <h2 id="s-tools">実現するための道具の例</h2>
+    <p class="lead-note">この手法の部品（見本のコードをエージェントに渡す経路と、エージェントそのもの）を担える道具の例です（推奨でも網羅でもありません。詳しい解説の確認日の時点のものです）。OpenCode は Radar の同じ版（Vol.35）にも載っています。</p>
+    <div class="tools">
+      <div class="rel"><b><a href="https://github.com/github/github-mcp-server">GitHub MCP Server</a></b><span class="form">OSS（MIT）</span><p>GitHub のリポジトリやコミットを MCP 経由でエージェントに見せる。参照用のアプリのコミットの差分を渡す経路の例。</p></div>
+      <div class="rel"><b><a href="https://code.claude.com/docs/en/mcp">Claude Code</a></b><span class="form">コーディングエージェント（商用の製品）</span><p>MCP サーバーにつなげるコーディングエージェント。</p></div>
+      <div class="rel"><b><a href="https://opencode.ai/docs/mcp-servers/">OpenCode</a></b><span class="form">OSS</span><p>MCP サーバーにつなげるコーディングエージェント（<a href="../tools/opencode-intro.html">OpenCode の図解ページ</a>）。</p></div>
+      <div class="rel"><b><a href="https://github.com/openrewrite/rewrite">OpenRewrite</a></b><span class="form">OSS（中核は Apache-2.0。一部の言語対応やレシピは別の条件や商用ライセンス）</span><p>決まった規則でコードを自動で書き換える。この手法より先に考える代替（トレードオフの節）。</p></div>
+    </div>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: 組織の推奨の作り方（ゴールデンパス）を、ひな形という「最初に一度だけ使う型」から、「いつでも参照できる生きた見本」に変える手法。プラットフォームのチームが見本を保守し、各サービスのチームはエージェントを通じてそれに追いつく、という分担になる（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>見本が正しいことを確かめられる</b>: 動くアプリなので、コンパイルできるかを確かめられ、複数の見本どうしの一貫性も保ちやすい（Böckeler の記事）。テストで振る舞いまで確かめることもできる（筆者の見立て）</li>
+          <li><b>作ったあとのサービスにも変更を届ける試み</b>: ひな形の更新だけでは届かなかった変更を、ずれの報告と修正の形で既存のサービスに広げる試みが示されている（Böckeler の記事。実験の範囲は、デメリット・注意点の欄）</li>
+          <li><b>範囲を絞った確認</b>: コミットの差分を手がかりにして、確かめる範囲を絞り、無関係な指摘を減らせた（記事での印象で、数字の結果はない）</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>決まった手順で直せるものは、決まった手順で</b>: ログを1行足すような単純な変更は、OpenRewrite のように毎回同じ結果になる方法を先に考える。AI が役立つのは、形がばらばらなログを構造化された形にそろえるなど、規則だけでは書きにくい変更（Böckeler の記事）</li>
+          <li><b>結果が毎回同じとは限らない</b>: エージェントの報告は、同じ入力でも変わりうる。だから人が確かめる段階を挟む（筆者の見立て）</li>
+          <li><b>見本を保守する手間</b>: 参照用のアプリ自体を、最新の推奨に合わせて直し続ける持ち主が要る（筆者の見立て）</li>
+          <li><b>実験の範囲</b>: 記事の実験は、筆者自身が比較的単純な例と述べている。効果を数字で示した結果は載っていない</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える5つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました（筆者の整理）。</p>
+    <div class="decide">
+      <div class="dq"><b>規模は？</b><p>同じ書き方にそろえたいサービスが多いほど効く。数個なら、人が直接そろえるほうが早いこともある（筆者の見立て）。</p></div>
+      <div class="dq"><b>見本の持ち主は？</b><p>参照用のアプリを誰が保守し、どの単位でコミットするかを決める。コミットを小さく、意味のある単位にすると、差分を手がかりにしやすい（筆者の見立て）。</p></div>
+      <div class="dq"><b>自動の書き換えとの使い分けは？</b><p>OpenRewrite のような道具で書ける変更はそちらに任せ、残りをエージェントに任せる（Böckeler の記事）。</p></div>
+      <div class="dq"><b>人の確認の段階は？</b><p>報告→確認→修正の流れを、コードレビューの仕組みに組み込むかどうか（筆者の見立て）。</p></div>
+      <div class="dq"><b>依存先は？</b><p>MCP サーバーは自作になる場合がある。記事の例も自作のサーバーです（Böckeler の記事）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <p class="lead-note">Radar のこの項目のページの「関連の項目」の欄には、OpenWiki と Agent-maintained knowledge bases の2つが載っています。ほかは、前の版の説明文（Tailored service templates）、Böckeler の記事、筆者の見立てによるものです。</p>
+    <div class="alts">
+      <div class="rel"><b>OpenWiki</b><p>Radar の関連の項目（Tools・Trial）。今回の版の説明文が、エージェントが参照する最新の情報源の例として名前を挙げている（<a href="../tools/openwiki.html">解説</a>）。</p></div>
+      <div class="rel"><b>Agent-maintained knowledge bases</b><p>Radar の関連の項目（Techniques・Trial）。同じく、最新の情報源の例として名前が挙がっている（<a href="agent-maintained-knowledge-bases.html">解説</a>）。</p></div>
+      <div class="rel"><b>Tailored service templates</b><p>関連の項目の欄には載っていない。前の版（2025年11月）の説明文に名前が出る、サービスのひな形。出発点としての型で、この手法はそれを補う（筆者の見立て）。</p></div>
+      <div class="rel"><b>MCP</b><p>見本をエージェントに渡す経路。</p></div>
+      <div class="rel"><b>OpenRewrite のようなコードの自動書き換え</b><p>決まった規則で直せる変更の代替。</p></div>
+      <div class="rel"><b>few-shot プロンプト</b><p>指示の中にいくつかの例を見せ、それにならわせる方法。Böckeler は、この手法の出発点として使った方法として挙げている。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span>2025年11月 Assess</span>
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>Radar のページの推移による。Assess から移動</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、ひな形が古くなる問題への対処として、規則を固く埋め込む代わりに、エージェントが実行のたびに最新の情報源（OpenWiki や、エージェントが保守する知識ベースなど）を参照し、薄い骨組みと変わっていく規則を分ける形に広がったと見ています。前の版（2025年11月）の説明文は、参照用のアプリと MCP サーバーで差分を見せる試みを紹介していました。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>コーディングエージェント</summary><p class="etym"><span class="w">coding agent</span> ＝ コードを書く ＋ 代わりに動くもの</p><p>コードの読み書きやコマンドの実行を自分で行いながら、開発の作業を何段階も進める AI の仕組み。</p></details>
+      <details><summary>参照用のアプリ</summary><p class="etym"><span class="w">reference application</span> ＝ 参照・見本 ＋ アプリ</p><p>組織の推奨の書き方を詰め込んだ、実際にビルドして動かせる見本のアプリ。</p></details>
+      <details><summary>サービスのひな形（テンプレート）</summary><p class="etym"><span class="w">template</span> ＝ 型・ひな形</p><p>新しいサービスを作るときに複製する出発点のコード。推奨の構成や設定が最初から入っている。</p></details>
+      <details><summary>ゴールデンパス</summary><p class="etym"><span class="w">golden path</span> ＝ 黄金の ＋ 道</p><p>組織が推奨する、迷わず進める標準の作り方や道具の組み合わせ。</p></details>
+      <details><summary>ドリフト</summary><p class="etym"><span class="w">drift</span> ＝ 流される・漂う</p><p>本来そろっているべきもの（ここでは推奨の書き方と実際のコード）が、時間とともにずれていくこと。</p></details>
+      <details><summary>MCP</summary><p class="etym"><span class="w">Model Context Protocol</span> ＝ モデルに文脈を渡す ＋ 約束事</p><p>AI のアプリと外部のツールやデータをつなぐための共通の約束事（プロトコル）。</p></details>
+      <details><summary>コミット</summary><p class="etym"><span class="w">commit</span> ＝ 託す・確約する</p><p>Git で記録する変更の単位。いつ、何を、どう変えたかが残る。</p></details>
+      <details><summary>差分（diff）</summary><p class="etym"><span class="w">difference</span> ＝ 違い（diff は略）</p><p>2つの版のあいだで、どの行が消え、どの行が足されたかを示したもの。</p></details>
+      <details><summary>Spring Boot</summary><p>Java で Web アプリやサービスを作るための、広く使われている枠組み。</p></details>
+      <details><summary>OpenRewrite</summary><p>決まった規則（レシピ）に沿って、ソースコードを自動で一括して書き換える道具。</p></details>
+      <details><summary>few-shot プロンプト</summary><p class="etym"><span class="w">few-shot prompt</span> ＝ 少数の ＋ 一回の試み・例 ＋ 指示文</p><p>AI への指示の中にいくつかの例を見せ、それにならった出力をさせる方法。in-context learning（文脈内学習）とも呼ばれる。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="anchoring-coding-agents-to-a-reference-application.html">Anchoring coding agents to a reference application の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-12-02。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/techniques/anchoring-coding-agents-to-a-reference-application">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 中身は詳しい解説の第2節・第3節（第2節の課題への答え）・第4節による（筆者の整理。簡略化）
+  var NM={drift:['起きること','更新の届き方','その後'],sample:['起きること','手本の置き場','コンパイルできるか']};
+  // [クラス, 題, 文, 札]。クラス: ok＝緑（課題に答える）、ng＝赤茶（課題が起きる）、cond＝琥珀（条件つき。人の確認・保守の持ち主が要る）、plain＝色の意味なし。
+  // 札は画面にも読み上げにも出す
+  var D={
+    'drift|old':{l:[['plain','ひな形をあとで更新する','',''],['ng','作ったサービスへ反映する','すでに作ったサービスに、その変更を反映するのは面倒（Böckeler の指摘）','課題が起きる'],['ng','推奨の書き方からずれていく','時間をかけてコードを書き足すうちに、ドリフトする（Böckeler の指摘）','課題が起きる']],
+      msg:'課題1（更新が届かず、ずれる）が起きる形です。'},
+    'drift|new':{l:[['plain','参照用のアプリに新しいコミットが入る','',''],['ok','エージェントが差分を手がかりに報告する','最新のコミットの差分から、対象のサービスのずれの報告を作る','課題に答える'],['cond','人が確かめて、エージェントが直す','人が報告を読んで関係のない指摘を消し、確かめた報告でエージェントがずれを埋めるコードを書く。ただし、結果は毎回同じとは限らず、決まった手順で直せる単純な変更は OpenRewrite のような道具を先に考える（筆者の見立てを含む）','条件つき']],
+      msg:'課題1への答えです。実験は比較的単純な例で、効果を数字で示した結果はありません。人の確認の段階を挟み、決まった手順で直せる変更は自動の書き換えを先に考えます。'},
+    'sample|old':{l:[['plain','手本のコードを貼る','指示のファイル（Markdown）に、手本のコードを貼っておく',''],['plain','指示のファイルの中','手本はファイルの中の文章としてあるだけで、動く形では置かれていない（筆者の見立て）',''],['ng','分からない','貼ったコードが本当にコンパイルできるのか分からない（Böckeler の指摘）','課題が起きる']],
+      msg:'課題2（貼った手本がコンパイルできるか分からない）が起きる形です。'},
+    'sample|new':{l:[['plain','手本のコードを置く','',''],['ok','参照用のアプリ','ビルドして動かせるアプリに手本を置き、見本のコードをそこからエージェントに渡す','課題に答える'],['ok','確かめられる','動くアプリなので、コンパイルできるかを確かめられる','課題に答える']],
+      msg:'課題2への答えです。見本が動くので、コンパイルできるかを確かめられます。ただし、参照用のアプリを最新の推奨に合わせて直し続ける持ち主が要ります（筆者の見立て。トレードオフの節）。'}
+  };
+  var q='drift', w='old';
+  var qb=document.querySelectorAll('#lctrl [data-q]'), wb=document.querySelectorAll('#lctrl [data-w]');
+  function label(list,attr,val){ for(var i=0;i<list.length;i++){ if(list[i].getAttribute(attr)===val) return list[i].textContent; } return ''; }
+  function render(){
+    for(var i=0;i<qb.length;i++){ qb[i].setAttribute('aria-pressed',String(qb[i].getAttribute('data-q')===q)); }
+    for(var j=0;j<wb.length;j++){ wb[j].setAttribute('aria-pressed',String(wb[j].getAttribute('data-w')===w)); if(wb[j].getAttribute('data-w')==='old'){ wb[j].textContent=(q==='drift'?'ひな形だけ':'指示のファイルに貼ったコード'); } }
+    var d=D[q+'|'+w], said=[], nm=NM[q];
+    for(var k=0;k<3;k++){
+      var s=d.l[k], box=document.getElementById('l'+k);
+      box.className='lane '+s[0]; box.textContent='';
+      var n=document.createElement('span'); n.className='nm'; n.textContent=nm[k];
+      box.appendChild(n);
+      if(s[3]){ var t=document.createElement('span'); t.className='tag'; t.textContent='【'+s[3]+'】'; box.appendChild(t); }
+      var b=document.createElement('b'); b.textContent=s[1];
+      box.appendChild(b);
+      if(s[2]){ var p=document.createElement('p'); p.textContent=s[2]; box.appendChild(p); }
+      said.push(nm[k]+(s[3]?'（'+s[3]+'）':'')+': '+s[1]+'。'+(s[2]?s[2]+'。':''));
+    }
+    document.getElementById('lstatus').textContent=label(qb,'data-q',q)+'。やり方: '+label(wb,'data-w',w)+'。 '+said.join(' ')+' '+d.msg;
+  }
+  for(var i=0;i<qb.length;i++){ qb[i].addEventListener('click',function(e){ q=e.currentTarget.getAttribute('data-q'); render(); }); }
+  for(var j=0;j<wb.length;j++){ wb[j].addEventListener('click',function(e){ w=e.currentTarget.getAttribute('data-w'); render(); }); }
+  ['lctrl','lanes','llegend','lstatus'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+
+  // 動きを減らす設定のときは、見出しの線画とたとえの絵の動きを止める。止めても、ほかの中身はすべて見える
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var svgs=document.querySelectorAll('.shelfline, .metaphor svg');
+      for(var m=0;m<svgs.length;m++){ svgs[m].setCurrentTime(0); svgs[m].pauseAnimations(); }
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
