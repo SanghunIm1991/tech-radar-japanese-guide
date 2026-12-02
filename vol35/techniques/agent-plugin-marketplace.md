@@ -113,6 +113,7 @@ Agent plugin marketplace は、**コーディングエージェント**（コー
 | [GitHub Copilot CLI のプラグインのマーケットプレイス](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace) | 商用の製品（GitHub Copilot）の機能 | `.github/plugin/marketplace.json` をカタログのファイルにする。カタログは GitHub・ほかの Git のホスト・手元のフォルダに置ける |
 | [VS Code のエージェントのプラグイン](https://code.visualstudio.com/docs/copilot/customization/agent-plugins) | エディタ（VS Code）の機能。Copilot のエージェント向け | プラグインの一覧を持つ Git のリポジトリをマーケットプレイスとして足し、プラグインを入れる |
 | [Agent Package Manager（APM）](https://github.com/microsoft/apm) | OSS（コードは Apache-2.0、文書は CC BY 4.0） | `apm.yml` に使う部品を書き、`apm.lock.yaml` で版を固定して、複数のエージェント向けに入れる。Radar の Vol.35 で Tools の Trial（[解説](../tools/agent-package-manager.md)） |
+
 ## 7. Radar での扱い
 
 - Vol.35（2026年11月）: **Trial**（新規か移動かは Radar のページに明記なし）
