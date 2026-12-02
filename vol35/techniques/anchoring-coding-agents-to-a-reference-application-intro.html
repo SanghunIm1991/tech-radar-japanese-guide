@@ -196,29 +196,35 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
 
   <section class="card" aria-labelledby="s-meta">
     <div class="metaphor">
-      <svg viewBox="0 0 520 260" role="img" aria-label="参照用のアプリ、エージェント、対象のサービスの3つの箱。参照用のアプリとサービスからエージェントへ情報が渡り、エージェントからずれの報告の箱が出る。人が報告を確かめてから直すという注記">
-        <rect x="20" y="100" width="120" height="52" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
-        <text x="80" y="122" text-anchor="middle" class="t-plain">参照用のアプリ</text>
-        <text x="80" y="142" text-anchor="middle" class="t-small">動く見本</text>
-        <rect x="200" y="100" width="120" height="52" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
-        <text x="260" y="122" text-anchor="middle" class="t-plain">エージェント</text>
-        <text x="260" y="142" text-anchor="middle" class="t-small">見比べる</text>
-        <rect x="380" y="100" width="120" height="52" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
-        <text x="440" y="122" text-anchor="middle" class="t-plain">対象のサービス</text>
-        <text x="440" y="142" text-anchor="middle" class="t-small">手元のコード</text>
-        <path d="M140 126 H200 M380 126 H320 M260 152 V180" fill="none" stroke="var(--ink)" stroke-width="2"/>
-        <rect x="200" y="180" width="120" height="36" rx="5" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
-        <text x="260" y="203" text-anchor="middle" class="t-small">ずれの報告</text>
-        <text x="260" y="244" text-anchor="middle" class="t-small">人が、報告を確かめてから直す</text>
-        <circle r="4" fill="var(--ink)" cx="140" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="140;200;200" keyTimes="0;0.4;1"/></circle>
-        <circle r="4" fill="var(--ink)" cx="380" cy="126"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="380;320;320" keyTimes="0;0.4;1"/></circle>
+      <svg viewBox="0 0 520 260" role="img" aria-label="見本の文書と自分の文書の2枚。見本から自分の文書へ点が渡る。自分の文書の1行だけが見本と形が違い、ずれの印が付いている。見本が動くので、少なくともコンパイルできるかは確かめられるという注記">
+        <rect x="40" y="36" width="160" height="184" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+        <text x="120" y="62" text-anchor="middle" class="t-plain">見本の文書</text>
+        <text x="120" y="80" text-anchor="middle" class="t-small">いつも最新</text>
+        <rect x="60" y="100" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="60" y="122" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="60" y="144" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="60" y="166" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="60" y="188" width="80" height="8" rx="2" fill="var(--line)"/>
+        <rect x="320" y="36" width="160" height="184" rx="6" fill="var(--surface)" stroke="var(--sub)" stroke-width="2"/>
+        <text x="400" y="62" text-anchor="middle" class="t-plain">自分の文書</text>
+        <text x="400" y="80" text-anchor="middle" class="t-small">見本と見比べる</text>
+        <rect x="340" y="100" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="340" y="122" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="340" y="144" width="56" height="8" rx="2" fill="var(--line)"/>
+        <rect x="334" y="138" width="132" height="20" rx="4" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="452" y="152" text-anchor="end" class="t-small">ずれ</text>
+        <rect x="340" y="166" width="120" height="8" rx="2" fill="var(--line)"/>
+        <rect x="340" y="188" width="80" height="8" rx="2" fill="var(--line)"/>
+        <path d="M200 128 H320" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="260" y="116" text-anchor="middle" class="t-small">同じ形に</text>
+        <text x="260" y="148" text-anchor="middle" class="t-small">そろえて</text>
+        <text x="260" y="248" text-anchor="middle" class="t-small">見本が動くので、少なくともコンパイルできるかは確かめられる</text>
+        <circle r="4" fill="var(--ink)" cx="200" cy="128"><animate attributeName="cx" dur="3s" repeatCount="indefinite" values="200;320;320" keyTimes="0;0.6;1"/></circle>
       </svg>
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <div class="eyebrow">たとえるなら（筆者の見立て）</div>
         <p class="big" id="s-meta">「この見本の文書と同じ形にそろえて」と頼める、いつも最新の見本</p>
-        <p>文章の書き方を口頭のルールで伝えるのではなく、いつも最新に保たれた見本の文書を手元に置き、「これと同じ形にそろえて」と頼むようなものです。見本そのものが動くので、少なくともコンパイルできるかは確かめられます。</p>
-        <p class="hint">絵は、課題1への答えの流れ（ずれの報告→人の確認→修正）を、簡略化して描いたものです。報告までを箱で、人の確認のあとの修正を注記で示しています（筆者の整理）。</p>
-      </div>
+        <p>文章の書き方を口頭のルールで伝えるのではなく、いつも最新に保たれた見本の文書を手元に置き、「これと同じ形にそろえて」と頼むようなものです。見本そのものが動くので、少なくともコンパイルできるかは確かめられます。</p>      </div>
     </div>
   </section>
 
@@ -354,7 +360,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
         <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
-        <p>Thoughtworks は、ひな形が古くなる問題への対処として、規則を固く埋め込む代わりに、エージェントが実行のたびに最新の情報源（OpenWiki や、エージェントが保守する知識ベースなど）を参照し、薄い骨組みと変わっていく規則を分ける形に広がったと見ています。前の版（2025年11月）の説明文は、参照用のアプリと MCP サーバーで差分を見せる試みを紹介していました。</p>
+        <p>Thoughtworks は、この手法を、軽い骨組みのひな形と、変わっていく基盤の設定の規則を分けて、ひな形が古くなる問題に対処するものと位置づけています。以前は動いてコンパイルできる参照用のアプリに重きを置いていましたが、この形を AI によるひな形づくりに広げてうまくいっているチームが出てきた、としています。規則を固定のひな形に書き込む代わりに、エージェントが実行時に最新の情報源（OpenWiki や、エージェントが保守する知識ベースなど）を参照する、という説明です。前の版（2025年11月）の説明文は、参照用のアプリと MCP サーバーで差分を見せる試みを紹介していました。</p>
       </div>
     </div>
   </section>
