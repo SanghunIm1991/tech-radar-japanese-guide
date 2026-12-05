@@ -41,7 +41,7 @@
 | Agent plugin marketplace | [図と動きで見る](techniques/agent-plugin-marketplace-intro.html) | [Markdown](techniques/agent-plugin-marketplace.md) | Techniques | Trial | 下書き |
 | Agent-maintained knowledge bases | [図と動きで見る](techniques/agent-maintained-knowledge-bases-intro.html) | [Markdown](techniques/agent-maintained-knowledge-bases.md) | Techniques | Trial | 下書き |
 | Anchoring coding agents to a reference application | [図と動きで見る](techniques/anchoring-coding-agents-to-a-reference-application-intro.html) | [Markdown](techniques/anchoring-coding-agents-to-a-reference-application.md) | Techniques | Trial | 下書き |
-| Coding harness for general-purpose agents | — | [Markdown](techniques/coding-harness-for-general-purpose-agents.md) | Techniques | Trial | 下書き |
+| Coding harness for general-purpose agents | [図と動きで見る](techniques/coding-harness-for-general-purpose-agents-intro.html) | [Markdown](techniques/coding-harness-for-general-purpose-agents.md) | Techniques | Trial | 下書き |
 | Feedback flywheel | — | [Markdown](techniques/feedback-flywheel.md) | Techniques | Trial | 下書き |
 | Graph-grounded codebase reasoning | — | [Markdown](techniques/graph-grounded-codebase-reasoning.md) | Techniques | Trial | 下書き |
 | Grilling | — | [Markdown](techniques/grilling.md) | Techniques | Trial | 下書き |
