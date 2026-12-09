@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback flywheel 図解ページ（非公式）</title>
+<meta name="description" content="Feedback flywheel（フィードバックのはずみ車）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（Coding harness for general-purpose agents の図解ページ）と同じ器・部品。
+   試せる図の色は、緑＝共有の資料に書き戻す（4つの信号は、どれも同じ緑。違いは文字の札で示す）、
+   赤茶＝共有の資料には書き戻さない（個人の範囲にとどめる）、琥珀＝足さずに消す。
+   各結果には、色と同じ意味の札の文字も出す（色だけで伝えないため）。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。飾りは中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --stop:#B4452A; --stop-text:#9A3A22; --stop-soft:#F8E1DA;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --stop:#F08A6C; --stop-text:#F5A288; --stop-soft:#3E231C;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+
+/* 見出しの帯。線画は、4つの点が輪になってつながる様子（文字は置かない。動かさない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(30px,6vw,60px);line-height:1.15;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.loopline{display:block;width:100%;height:80px}
+.loopline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+.loopline .node{fill:#F4F6FA}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ。輪だけがゆっくり回る。4つの段の文字は止めたまま（読めるように） */
+.metaphor{display:flex;flex-direction:column;gap:18px}
+.metaphor svg{width:100%;height:auto;display:block}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.t-plain{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:16px}
+.t-num{fill:var(--ink);font-family:var(--mono);font-weight:700;font-size:15px}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.wheel{animation:none}}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図（場面を選ぶと、信号の種類・書き戻す先・根拠が出る） */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;line-height:1.5;text-align:left;border:2px solid var(--line);border-radius:14px;padding:8px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.res{border:2px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.res.ok{border-color:var(--go);background:var(--go-soft)}
+.res.ng{border-color:var(--stop);background:var(--stop-soft)}
+.res.cond{border-color:var(--warn);background:var(--warn-soft)}
+.res .tag{font-size:14px;font-weight:700}
+.res .row{display:flex;flex-direction:column;gap:0}
+.res .k{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+.res .v{font-size:17px;font-weight:700;line-height:1.5}
+.res p{font-size:15px;line-height:1.75}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.g{background:var(--go)} .legend i.s{background:var(--stop)} .legend i.c{background:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+
+/* 拾う頻度（間隔の短い順に1〜4。長さや太さは意味を持たせない） */
+.freq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.freq li{border-top:6px solid var(--ink);background:var(--bg);border-radius:0 0 12px 12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.freq .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.freq b{font-family:var(--display);font-size:18px}
+.freq p{font-size:14px;line-height:1.7}
+.freq .ask{font-weight:700;font-size:15px}
+
+/* 書き戻しの流れ（Backpass の4段） */
+.sub-h{font-size:19px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.flow li{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;min-width:0}
+.flow li b{display:block;font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--sub)}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink)}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・道具の例・関連のカード */
+.decide,.alts,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+.rel .form{font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+/* 評価（推移の年表。矢印は使わない。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .two,.terms{grid-template-columns:minmax(0,1fr)}
+  .pair,.freq,.flow{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="feedback-flywheel.html">Feedback flywheel の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>TECHNIQUES</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Feedback flywheel</h1>
+    <p class="name-hint">名前の手がかり: <span>Feedback</span> 返ってくる反応 ＋ <span>flywheel</span> はずみ車</p>
+    <p class="lead">AI のコーディングエージェントと作業して分かったことを、その場限りにせず、チームで共有している指示ファイルや手順書に書き戻す習慣</p>
+    <svg class="loopline" viewBox="0 0 960 80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="4つの点が輪になってつながる絵">
+      <rect class="shape" x="330" y="14" width="300" height="52" rx="26"/>
+      <circle class="node" r="5" cx="420" cy="14"/>
+      <circle class="node" r="5" cx="540" cy="14"/>
+      <circle class="node" r="5" cx="540" cy="66"/>
+      <circle class="node" r="5" cx="420" cy="66"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="eyebrow">たとえるなら</div>
+        <p class="big" id="s-meta">書き戻すたびに次の作業が少し楽になり、勢いが付いて回り続けるはずみ車</p>
+        <p>はずみ車（フライホイール）は、一度回り始めると勢いが付いて回り続ける重い車輪です。この手法は、チームの振り返り（レトロスペクティブ）を、人どうしの働き方だけでなく、「AI に渡している説明書」にも当てはめるようなものです（筆者の見立て）。</p>
+      </div>
+      <svg viewBox="0 0 640 300" role="img" aria-label="輪の周りに4つの段がある絵。1つめは作業する、2つめは気づく、3つめは共有の資料に書き戻す、4つめは次の作業が少し楽になる。段は1→2→3→4→1の順に回る">
+        <g class="wheel">
+          <circle cx="320" cy="150" r="62" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+          <path d="M320 88V212M258 150H382M276 106L364 194M364 106L276 194" stroke="var(--sub)" stroke-width="2" fill="none"/>
+          <circle cx="320" cy="150" r="10" fill="var(--ink)"/>
+          <circle cx="320" cy="88" r="7" fill="var(--blue)"/>
+        </g>
+        <circle cx="320" cy="68" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="320" y="73" text-anchor="middle" class="t-num">1</text>
+        <text x="320" y="34" text-anchor="middle" class="t-plain">作業する</text>
+        <circle cx="404" cy="150" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="404" y="155" text-anchor="middle" class="t-num">2</text>
+        <text x="428" y="155" class="t-plain">気づく</text>
+        <circle cx="320" cy="232" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="320" y="267" text-anchor="middle" class="t-plain">共有の資料に書き戻す</text>
+        <text x="320" y="237" text-anchor="middle" class="t-num">3</text>
+        <circle cx="236" cy="150" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="236" y="155" text-anchor="middle" class="t-num">4</text>
+        <text x="212" y="155" text-anchor="end" class="t-plain">次の作業が少し楽になる</text>
+      </svg>
+      <p class="hint">番号は1周の段の順（1→2→3→4→また1）です。輪が回るときは、青い点が回る向きを示します。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">3つの課題と、この手法の答え</h2>
+    <p class="lead-note">Rahul Garg（Thoughtworks）は、AI の道具を使うチームが、ある程度のところで伸び悩むと指摘しています。その課題と、解説の答えを対で並べています。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>個人のコツがチームに渡らない</h3><p>うまい使い方の個人の直感は、ほかの人に伝わりません。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>学びをチームで共有する資料に入れる</h3><p>学びを個人の手元ではなく、「書き戻す先」（チームで共有する資料）に入れる。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>同じ情報の不足と同じ直しが繰り返される</h3><p>AI に最初に渡す説明の文書に同じ不足があると、同じ直しが何度も起きます。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>足りなかった情報と失敗の原因を書き戻す</h3><p>足りなかった情報（コンテキストの信号）と失敗の原因（失敗の信号）を書き戻し、次の作業の AI が最初から読むようにする。書き戻すのは繰り返し起きることに絞る。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題3</span><h3>共有の資料は受け身で、自分では更新されない</h3><p>チームが用意した指示のファイルやコマンドは「受け身」で、自分では更新されません。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>決まった場で「直すことはあるか」を問う</h3><p>資料が自分で更新されない代わりに、作業のたび・朝会・振り返り・定期の見直しという決まった場で「直すことはあるか」を問い、更新を人の習慣に組み込む。</p></div>
+      </div>
+    </div>
+    <p class="hint"><a href="#s-lab">「試してみる」</a>で、何をどこに書き戻すかを振り分けられます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 作業で気づいたことを、どこに書き戻すか</h2>
+    <p class="hint">場面を選ぶと、その信号の種類と、書き戻す先（または書き戻さない・消す）、根拠が出ます。中身は詳しい解説の第3節・第4節・第5節によります（出典は Garg の記事と Radar のページ）。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <span class="ctrl-lbl">作業で気づいたこと</span>
+      <div class="toggles" role="group" aria-label="作業で気づいたこと（場面）">
+        <button type="button" class="btn" data-s="0" aria-pressed="true">AI が、使っている版の注意を知らなかった</button>
+        <button type="button" class="btn" data-s="1" aria-pressed="false">頼み方を変えたら、うまくいった</button>
+        <button type="button" class="btn" data-s="2" aria-pressed="false">この順番で進めたら、うまくいった</button>
+        <button type="button" class="btn" data-s="3" aria-pressed="false">出力がまずく、その原因が分かった</button>
+        <button type="button" class="btn" data-s="4" aria-pressed="false">一度きりの特殊な例だった・自分の好みの問題だった</button>
+        <button type="button" class="btn" data-s="5" aria-pressed="false">ずっと使われていないコマンドがある</button>
+      </div>
+    </div>
+    <div class="res" id="lres" aria-live="polite" hidden></div>
+    <noscript>
+      <p class="hint">この図はスクリプトで動かします。要約を表で示します。</p>
+      <table>
+        <thead><tr><th>場面</th><th>信号の種類</th><th>書き戻す先・扱い</th></tr></thead>
+        <tbody>
+          <tr><td>AI が、使っている版の注意を知らなかった</td><td>コンテキストの信号</td><td>AI に最初に読ませる説明の文書</td></tr>
+          <tr><td>頼み方を変えたら、うまくいった</td><td>指示の信号</td><td>チームで共有するコマンド</td></tr>
+          <tr><td>この順番で進めたら、うまくいった</td><td>作業の流れの信号</td><td>チームの手順書</td></tr>
+          <tr><td>出力がまずく、その原因が分かった</td><td>失敗の信号</td><td>守らせる決まり、避けるべき書き方の文書</td></tr>
+          <tr><td>一度きりの特殊な例だった・自分の好みの問題だった</td><td>4つの信号のどれでもない</td><td>個人の範囲にとどめる</td></tr>
+          <tr><td>ずっと使われていないコマンドがある</td><td>4つの信号のどれでもない</td><td>定期の見直しで、使われていないものを確かめて消す</td></tr>
+        </tbody>
+      </table>
+    </noscript>
+    <div class="legend" id="llegend" aria-hidden="true" hidden><span><i class="g"></i>共有の資料に書き戻す</span><span><i class="s"></i>共有の資料には書き戻さない</span><span><i class="c"></i>足さずに消す</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="s-freq">
+    <h2 id="s-freq">拾う頻度: 4つの場</h2>
+    <p class="lead-note">番号は、間隔の短い順（1が最も細かい）です。作業のたび・朝会・振り返りは、すでにある確認の場や会議に問いを足す形です（新しい会議は作りません）。</p>
+    <ol class="freq">
+      <li><span class="n">1</span><b>作業のたび</b><p class="ask">「この作業で、共有のファイルを直すべきことは起きたか」</p><p>終わりに自分に問う。プルリクエストのひな形の欄など、すでにある確認の場所に組み込む。</p></li>
+      <li><span class="n">2</span><b>朝会</b><p class="ask">「昨日 AI について、皆が知るべきことを学んだ人はいるか」</p></li>
+      <li><span class="n">3</span><b>振り返り</b><p class="ask">AI で何がうまくいき、何が引っかかり、何を更新するか</p><p>議題にする。最後は技術リーダーか決めた担当者が判断する。</p></li>
+      <li><span class="n">4</span><b>定期の見直し</b><p class="ask">どのコマンドが使われ、どれが使われていないか</p><p>四半期ごとなどに確かめる。</p></li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="s-mech">
+    <h2 id="s-mech">書き戻し方と、Backpass の流れ</h2>
+    <h3 class="sub-h">書き戻す2つの道</h3>
+    <div class="alts">
+      <div class="rel"><b>開発者が直接直す</b><p>開発者が共有の資料を直接直す。</p></div>
+      <div class="rel"><b>エージェントが案を書き、開発者が確かめる</b><p>作業の流れの中でエージェントが更新の案を書く（または反映する）。チームの共有の資料になる前に開発者が確かめる。</p></div>
+    </div>
+    <h3 class="sub-h">道具の例: Backpass の流れ</h3>
+    <ol class="flow">
+      <li><b>1</b>手元に残っているエージェントの会話の記録を読む</li>
+      <li><b>2</b>引用つきの修正案を作る（追加・書き換え・削除には2つ以上の会話の根拠が要る）</li>
+      <li><b>3</b><code>backpass apply</code> で、人が修正案を1つずつ受け入れるか退ける（既定）</li>
+      <li><b>4</b>受け入れた修正を、指示ファイルに書き込む</li>
+    </ol>
+    <p class="hint">分析の段階では指示ファイルを書き換えません（指示ファイルが無いリポジトリでは、最初の実行で土台のファイルを作ります）。Backpass 自身は API キーを持たず、分析は利用者がすでに認証しているエージェントに頼みます（会話の記録を決まった規則で縮め、明らかな秘密情報を伏せてから渡します）。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-tools">
+    <h2 id="s-tools">実現するための道具の例</h2>
+    <p class="lead-note">AI との作業から分かったことを、次の作業で読まれる指示や知識に書き戻す道具の例です（推奨でも網羅でもありません。2026-12-09 時点のものです）。</p>
+    <div class="tools">
+      <div class="rel"><b><a href="https://github.com/kunchenguid/backpass">Backpass</a></b><span class="form">OSS（MIT）</span><p>会話の記録から AGENTS.md・CLAUDE.md・スキルの修正案を作り、人が1つずつ受け入れるか退ける。</p></div>
+      <div class="rel"><b><a href="https://code.claude.com/docs/en/memory">Claude Code のメモリ</a></b><span class="form">商用の製品の機能</span><p>頼むと CLAUDE.md に書き足し、<code>/memory</code> で編集できる。CLAUDE.md はバージョン管理でチームと共有できる。自動で書くメモ（auto memory）はその PC の中だけにあり、共有されない。</p></div>
+      <div class="rel"><b><a href="https://docs.devin.ai/product-guides/knowledge">Devin の Knowledge</a></b><span class="form">商用のクラウドのサービス</span><p>チャットでの指摘から知識の追加の候補を出し、人が直して保存するか退ける。組織の知識は組織の全員に見える。Knowledge は非推奨で今後削除され、Skills に置き換わると書かれている。</p></div>
+      <div class="rel"><b><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-memory">GitHub Copilot Memory</a></b><span class="form">クラウドのサービス（有料の Copilot のプランで使える）</span><p>作業の副産物として Copilot 自身が記憶を作り、リポジトリについての記憶は共同作業者と共有される。cloud agent とコードレビューでは保存の前の承認が無く（CLI などでは承認を求めることがある）、書き込み権限のある人があとで確かめて消せる。既定では90日で期限が切れる。</p></div>
+    </div>
+    <p class="lead-note">人が案を選ぶ形（Backpass・Devin）と、AI が自分で書く形（Copilot Memory・Claude Code の auto memory）があり、後者は Radar の Self-improving harness に近い（筆者の見立て）。</p>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: コードレビューで何度も出る指摘を、コーディング規約に書き足していくのと同じ発想を、エージェントへの指示や手順書に当てはめたもの。開発の工程の中では、ふだんの振り返りと、AI 向けの共有の資料の保守をつなぐ役です（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">得られるもの</h3>
+        <ul>
+          <li><b>個人のコツがチームのものになる</b>: 学びが共有の資料に入り、次の作業から全員に効く（Garg の記事）</li>
+          <li><b>同じ失敗の繰り返しを減らす</b>: 失敗の原因を、避けるべき書き方として残せる（Garg の記事）</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">代わりに失うもの・注意点</h3>
+        <ul>
+          <li><b>重くすると続かない</b>: Garg は「官僚的にならない規律」を勧め、専用の会議が要るようなやり方は、忙しくなると真っ先に削られると注意しています。導入を始めたばかりのチームは、まず土台（共有の資料そのもの）を作るべきだとしています</li>
+          <li><b>効果を測りにくい</b>: Garg は、初回の提案がそのまま受け入れられた割合、やり直しの回数、マージ後の手戻りなどを目安に挙げつつ、主に定性的なもので、ダッシュボードを作るより、注意を払って見ていることを勧めています</li>
+          <li><b>資料が膨らむ</b>: 足すばかりだと、指示ファイルが長くなり、エージェントの判断がかえって鈍りえます。古くなった決まりを消すことも、はずみ車の一部として扱う必要があります（筆者の見立て）。Thoughtworks は、決まりが増えるだけだと「エージェントの指示の肥大」（agent instruction bloat）になり、雑音しか出さない確認の仕組みも外すべきだとし、どの資料がまだ使われ最新かを続けて確かめることを勧めています</li>
+          <li><b>モデルが変わると古くなる</b>: AI のモデルや道具が変わると、資料も古びていきます（Garg の記事）</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える6つのこと</h2>
+    <p class="lead-note">使うかどうか、どう入れるかを考えるための観点を、詳しい解説の第5節から並べました。</p>
+    <div class="decide">
+      <div class="dq"><b>規模は？</b><p>1人で使っているうちは、自分の指示ファイルを直すだけで足りる。複数の人が同じリポジトリでエージェントを使い始めたら、誰がいつ書き戻すかを決める価値が出てくる（筆者の見立て）。</p></div>
+      <div class="dq"><b>前提は？</b><p>共有の指示ファイルやコマンドがまだ無いなら、先にそれを作る。</p></div>
+      <div class="dq"><b>持ち主は？</b><p>書き戻しを最終的に判断する人を決める。</p></div>
+      <div class="dq"><b>どこに組み込む？</b><p>新しい会議を作らず、プルリクエストのひな形や振り返りなど、すでにある場に1問足す。</p></div>
+      <div class="dq"><b>自動化の度合いは？</b><p>Backpass のような道具で修正案を作らせても、受け入れるかは人が決める形から始める（筆者の見立て）。</p></div>
+      <div class="dq"><b>削る基準は？</b><p>使われていないコマンドや決まりを、定期の見直しで消す（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <p class="lead-note">Radar のこの項目のページの「関連の項目」の欄に載っているものと、筆者が挙げたものです（リングは Radar のページの表示による）。</p>
+    <div class="alts">
+      <div class="rel"><b>Agent instruction bloat</b><span class="form">Techniques・Caution・2026年11月</span><p>指示ファイルに決まりがたまり続ける状態。この手法が「消すことも含む」とする理由。</p></div>
+      <div class="rel"><b>Context profiling</b><span class="form">Techniques・Assess・2026年11月</span><p>書き戻しで、毎回読み込む量が増えていないかを確かめる手段。</p></div>
+      <div class="rel"><b>Self-improving harness</b><span class="form">Techniques・Trial・2026年11月</span><p>同じ改善の流れをエージェントに回させるもの。Feedback flywheel はそれをチームの習慣にし、エージェントが案を出して人が選ぶ（<a href="self-improving-harness.html">解説</a>）。</p></div>
+      <div class="rel"><b>Agent suggestion box</b><span class="form">Techniques・Assess・2026年11月</span><p>エージェントが報告した問題を集める仕組み。</p></div>
+      <div class="rel"><b>Feedback sensors for coding agents</b><span class="form">Techniques・Trial・2026年4月</span><p>どの確認が失敗し続けているかを示す。</p></div>
+      <div class="rel"><b>AGENTS.md</b><span class="form">Techniques・Trial・2025年11月</span><p>書き戻す先になる指示ファイル（CLAUDE.md も同じ）。</p></div>
+      <div class="rel"><b>Agent Skills</b><p>手順書をフォルダにまとめる形式。書き戻す先の1つ。</p></div>
+      <div class="rel"><b>エージェント任せのはずみ車（agentic flywheel）</b><p>Kief Morris が描く次の段階。エージェントに結果を見直させてハーネスの改善を提案させ、案をリスク・費用・効果で採点させる。ゆくゆくは特定の点数の案を自動で承認・適用することも考えられる、としている。</p></div>
+      <div class="rel"><b>振り返り（レトロスペクティブ）</b><p>アジャイル開発の定番の習慣。この手法はその延長にある（筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span>2026年4月 Assess</span>
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>Assess から移動（Radar のページの推移による）</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、ハーネスの手直しが日常の作業になったことを Trial に上げた理由に挙げ、足すだけでなく、使われない決まりを消すこともこの手法の一部だと強調しています。Self-improving harness がエージェントに改善の流れを回させるのに対し、この手法はエージェントが案を出し人が選ぶチームの習慣だとしています。</p>
+        <p class="hint"><a href="https://www.thoughtworks.com/en-us/radar/techniques/feedback-flywheel">Radar のこの項目のページ（Thoughtworks）</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>フライホイール（はずみ車）</summary><p class="etym"><span class="w">flywheel</span> ＝ はずみ車</p><p>重い車輪で、一度回り始めると勢いが付いて回り続ける。小さな改善が積み重なって加速する仕組みのたとえに使う。</p></details>
+      <details><summary>コーディングエージェント</summary><p class="etym"><span class="w">coding agent</span> ＝ コードを書く ＋ 代わりに動くもの</p><p>コードの読み書きやコマンドの実行を自分で行いながら、開発の作業を進める AI の仕組み。</p></details>
+      <details><summary>ハーネス</summary><p class="etym"><span class="w">harness</span> ＝ 馬具・装着具</p><p>エージェントを動かすための仕組み一式。仕様、品質の確認、作業の手順の案内などを含む（この解説では、AGENTS.md などの指示ファイルも含めて扱う）。</p></details>
+      <details><summary>振り返り（レトロスペクティブ）</summary><p class="etym"><span class="w">retrospective</span> ＝ 振り返って見る</p><p>一定の期間の終わりに、チームで良かった点と改善点を話し合う習慣。</p></details>
+      <details><summary>朝会（スタンドアップ）</summary><p class="etym"><span class="w">stand-up</span> ＝ 立ったまま</p><p>チームが毎日短く集まり、進み具合や困りごとを共有する場。</p></details>
+      <details><summary>プルリクエスト</summary><p class="etym"><span class="w">pull request</span> ＝ 取り込んでほしいという依頼</p><p>コードの変更を取り込む前に、ほかの人に確かめてもらうための依頼の仕組み。</p></details>
+      <details><summary>AGENTS.md / CLAUDE.md</summary><p class="etym"><span class="w">agents</span> ＝ 代わりに動くもの ＋ <span class="w">.md</span> ＝ Markdown の拡張子</p><p>CLAUDE.md は Claude Code が読むファイル。エージェントが作業の初めに読み込む、プロジェクトの決まりや手順を書いた指示ファイル。</p></details>
+      <details><summary>スキル</summary><p class="etym"><span class="w">skill</span> ＝ 技能</p><p>作業の手順・スクリプト・資料を1つのフォルダにまとめ、エージェントが必要なときに読み込めるようにしたもの。</p></details>
+      <details><summary>エージェントの指示の肥大</summary><p class="etym"><span class="w">agent instruction bloat</span> ＝ 代わりに動くもの ＋ 指示 ＋ 膨れ上がり</p><p>指示ファイルに決まりがたまり続けて長くなり、かえって AI の判断を鈍らせる状態。</p></details>
+      <details><summary>マージ</summary><p class="etym"><span class="w">merge</span> ＝ 合わせる</p><p>変更を本流のコードに取り込むこと。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="feedback-flywheel.html">Feedback flywheel の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2026-12-09。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/techniques/feedback-flywheel">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 中身は詳しい解説の第3節（信号と書き戻す先）・第4節・第5節による（筆者の整理。簡略化）
+  // [クラス, 札, 信号の種類, 2段めの見出し, 2段めの中身, 根拠]。クラス: ok＝緑（書き戻す）、ng＝赤茶（書き戻さない）、cond＝琥珀（足さずに消す）
+  var S=[
+    ['ok','書き戻す','コンテキストの信号','書き戻す先','AI に最初に読ませる説明の文書','AI が知らなかった情報（使っている版の注意など）です。足りなかった情報を書き戻し、次の作業の AI が最初から読むようにします。'],
+    ['ok','書き戻す','指示の信号','書き戻す先','チームで共有するコマンド','うまくいった頼み方、うまくいかなかった頼み方は指示の信号です。個人の手元ではなく、チームで共有する資料に入れます。'],
+    ['ok','書き戻す','作業の流れの信号','書き戻す先','チームの手順書','うまくいった作業の順番は、作業の流れの信号です。'],
+    ['ok','書き戻す','失敗の信号','書き戻す先','守らせる決まり、避けるべき書き方の文書','何がまずかったかと、その原因は失敗の信号です。失敗の原因を、避けるべき書き方として残せます。'],
+    ['ng','書き戻さない','4つの信号のどれでもない','扱い','個人の範囲にとどめる','書き戻すのは、繰り返し起きること、同じ問題に取り組む人なら誰でもぶつかることに絞ります。一度きりの特殊な例や、個人の好みは個人の範囲にとどめます。'],
+    ['cond','足さずに消す','4つの信号のどれでもない','やること','定期の見直しで、使われていないものを確かめて消す','Thoughtworks は、たまり続ける決まりは「エージェントの指示の肥大」になるとし、消すこともこの手法の一部だとしています。足すばかりだと、指示ファイルが長くなり、エージェントの判断がかえって鈍りえます（筆者の見立て）。']
+  ];
+  var cur=0;
+  var btns=document.querySelectorAll('#lctrl [data-s]');
+  var box=document.getElementById('lres');
+  function row(k,v){
+    var r=document.createElement('div'); r.className='row';
+    var a=document.createElement('span'); a.className='k'; a.textContent=k;
+    var b=document.createElement('span'); b.className='v'; b.textContent=v;
+    r.appendChild(a); r.appendChild(b); return r;
+  }
+  function render(){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed',String(i===cur)); }
+    var s=S[cur];
+    box.className='res '+s[0]; box.textContent='';
+    var t=document.createElement('span'); t.className='tag'; t.textContent='【'+s[1]+'】';
+    var p=document.createElement('p'); p.textContent=s[5];
+    box.appendChild(t); box.appendChild(row('信号の種類',s[2])); box.appendChild(row(s[3],s[4])); box.appendChild(p);
+  }
+  for(var j=0;j<btns.length;j++){ btns[j].addEventListener('click',function(e){ cur=parseInt(e.currentTarget.getAttribute('data-s'),10); render(); }); }
+  ['lctrl','lres','llegend'].forEach(function(id){ document.getElementById(id).hidden=false; });
+  render();
+})();
+</script>
+</body>
+</html>
