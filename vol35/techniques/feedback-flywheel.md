@@ -89,7 +89,6 @@ Backpass は、手元に残っているエージェントの会話の記録を�
 
 ## 6. 関連技術・代替技術
 
-- **AGENTS.md / CLAUDE.md**: 書き戻す先になる指示ファイル
 - **Agent Skills**: 手順書をフォルダにまとめる形式。書き戻す先の1つ
 - 次は、[Radar のこの項目のページ](https://www.thoughtworks.com/en-us/radar/techniques/feedback-flywheel)に関連の項目として載っているものです（リングは Radar のページの表示による）:
   - **Agent instruction bloat**（Techniques・Caution・2026年11月）: 指示ファイルに決まりがたまり続ける状態。この手法が「消すことも含む」とする理由
@@ -97,7 +96,7 @@ Backpass は、手元に残っているエージェントの会話の記録を�
   - **Self-improving harness**（Techniques・Trial・2026年11月）: 同じ改善の流れをエージェントに回させるもの。Feedback flywheel はそれをチームの習慣にし、エージェントが案を出して人が選ぶ（[このリポジトリの解説](self-improving-harness.md)）
   - **Agent suggestion box**（Techniques・Assess・2026年11月）: エージェントが報告した問題を集める仕組み
   - **Feedback sensors for coding agents**（Techniques・Trial・2026年4月）: どの確認が失敗し続けているかを示す
-  - **AGENTS.md**（Techniques・Trial・2025年11月）
+  - **AGENTS.md**（Techniques・Trial・2025年11月）: 書き戻す先になる指示ファイル（CLAUDE.md も同じ）
 - **エージェント任せのはずみ車（agentic flywheel）**: Morris が描く次の段階。エージェントに結果を見直させてハーネスの改善を提案させ、案をリスク・費用・効果で採点させる。ゆくゆくは特定の点数の案を自動で承認・適用することも考えられる、としている（[Morris の記事](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html)）
 - **振り返り（レトロスペクティブ）**: アジャイル開発の定番の習慣。この手法はその延長にある（筆者の見立て）
 
