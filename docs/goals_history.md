@@ -2,6 +2,12 @@
 
 CLAUDE.md の「直近のゴール」だった節を、終えたあとに原文のまま移したもの（2026-12-27 に最初の5件を移した）。文中の「上の」「直近のゴール」は、CLAUDE.md にあったときの並びを指す。今も効く決まりは CLAUDE.md を正とする。
 
+## 直近のゴール（2026-11-15 決定）の経過: すでに書いた解説を見直す
+
+ゴールは続いている。CLAUDE.md の「進み具合」の行が伸び続けていたので、2027-01-01 に、それまでの文を原文のまま移した。
+
+- 進み具合: 2026-11-15 に着手。Adopt の全項目（Platforms は見本の VictoriaMetrics。2026-11-17 に全体を点検し直した。最後が Languages & Frameworks の ODCS で、2026-11-17）を見直し、図解ページも作った。Platforms の Trial は、索引の並びで進めている（2026-11-17 に Kafka share groups、2026-11-19 に KServe・LibreChat・LiteLLM、2026-11-28 に Microsoft Copilot Retrieval API・Restate、2026-12-01 に Talos Linux・Temporal・vCluster・VictoriaLogs を終え、Platforms の Trial の10項目を終えた。Techniques の Trial は索引の並びで進めている。2026-12-01 に Agent plugin marketplace、2026-12-02 に Agent-maintained knowledge bases と Anchoring coding agents to a reference application を終えた。2026-12-05 に Coding harness for general-purpose agents、2026-12-09 に Feedback flywheel、2027-01-01 に Graph-grounded codebase reasoning を終えた。次は Grilling）（各解説の第9節の確認日と、索引の「図解ページ」の列を参照）
+
 ## 前の直近のゴール（2026-11-13 決定）: Vol.35 の Tools の Trial を書く
 
 - 対象: Tools の Trial の16項目（名前は `local/` の一覧を参照。Radar の一覧の複製と見られないよう、ゴールの対象の一覧として項目の名前を並べることはしない。書いた解説は索引に載せる。解説の第6節で、Radar のページにある関連の項目を1つずつ名前で挙げるのはよい）。公式の一覧の順に書く
