@@ -43,7 +43,7 @@
 | Anchoring coding agents to a reference application | [図と動きで見る](techniques/anchoring-coding-agents-to-a-reference-application-intro.html) | [Markdown](techniques/anchoring-coding-agents-to-a-reference-application.md) | Techniques | Trial | 下書き |
 | Coding harness for general-purpose agents | [図と動きで見る](techniques/coding-harness-for-general-purpose-agents-intro.html) | [Markdown](techniques/coding-harness-for-general-purpose-agents.md) | Techniques | Trial | 下書き |
 | Feedback flywheel | [図と動きで見る](techniques/feedback-flywheel-intro.html) | [Markdown](techniques/feedback-flywheel.md) | Techniques | Trial | 下書き |
-| Graph-grounded codebase reasoning | — | [Markdown](techniques/graph-grounded-codebase-reasoning.md) | Techniques | Trial | 下書き |
+| Graph-grounded codebase reasoning | [図と動きで見る](techniques/graph-grounded-codebase-reasoning-intro.html) | [Markdown](techniques/graph-grounded-codebase-reasoning.md) | Techniques | Trial | 下書き |
 | Grilling | — | [Markdown](techniques/grilling.md) | Techniques | Trial | 下書き |
 | Interactive visual plans with agents | — | [Markdown](techniques/interactive-visual-plans-with-agents.md) | Techniques | Trial | 下書き |
 | Managed agents runtime | — | [Markdown](techniques/managed-agents-runtime.md) | Techniques | Trial | 下書き |

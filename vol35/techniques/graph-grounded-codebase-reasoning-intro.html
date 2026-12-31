@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph-grounded codebase reasoning 図解ページ（非公式）</title>
+<meta name="description" content="Graph-grounded codebase reasoning（グラフに基づいてコードベースを理解させる手法）の日本語解説をもとにした、動く図と触れる要素つきの図解ページ（非公式・下書き）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 構成: 見本（Feedback flywheel の図解ページ）と同じ器・部品。
+   試せる図の色は、緑＝グラフから渡す、琥珀＝ファイルを読む・検索する、灰の点線の枠＝渡さない。
+   緑と琥珀は試せる図とその結果だけに使う。各状態には、色と同じ意味の札の文字も出す（色だけで伝えないため）。
+   黄は評価のタグ・評価の年表の今回の印だけに使う（シリーズの約束）。たとえの図と比率の棒は中立の色 */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14203A; --sub:#4A5672; --line:#CBD3E1;
+  --blue:#2F5BD3;
+  --go:#1F8A5B; --go-text:#17704A; --go-soft:#DAF1E5;
+  --warn:#C98A0B; --warn-text:#8A5C00; --warn-soft:#FCEFD2;
+  --band:#14203A; --band-ink:#F4F6FA; --band-sub:#AEB8CF;
+  --focus:#8A6D00;
+  --display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  --body:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1626; --surface:#18223A; --ink:#E8ECF5; --sub:#A9B3C9; --line:#2D3A57;
+  --blue:#7C9BFF;
+  --go:#5ED39A; --go-text:#6FDCA6; --go-soft:#18372A;
+  --warn:#F2B65A; --warn-text:#F5C67A; --warn-soft:#3D3019;
+  --band:#0A101D; --band-ink:#F4F6FA; --band-sub:#9AA6C0;
+  --focus:#E8C547;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.3}
+h1{overflow-wrap:anywhere}
+h2{font-size:clamp(24px,4vw,32px)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+
+/* 見出しの帯。線画は、駅が並ぶ路線と枝線（文字は置かない。動かさない） */
+.hero{background:var(--band);color:var(--band-ink)}
+.hero .wrap{padding-block:48px 28px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:14px}
+.crumb a{color:var(--band-sub)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.tags span{border:1px solid #5B6A8C;border-radius:4px;padding:3px 9px}
+.tags .ring{background:#E8C547;color:#14203A;border-color:transparent;font-weight:700}
+.tags .note{border:none;color:var(--band-sub)}
+.ai-note{font-size:13px;color:var(--band-sub)}
+.hero h1{font-size:clamp(30px,6vw,60px);line-height:1.15;letter-spacing:-.01em}
+.name-hint{font-size:14px;color:var(--band-sub)}
+.name-hint span{font-family:var(--mono);font-weight:700;color:var(--band-ink)}
+.hero .lead{font-family:var(--display);font-weight:700;font-size:clamp(18px,3vw,26px);line-height:1.55;color:#DCE3F1;max-width:36em}
+.loopline{display:block;width:100%;height:80px}
+.loopline .shape{fill:none;stroke:#AEB8CF;stroke-width:2}
+.loopline .node{fill:#F4F6FA}
+
+main .wrap{padding-block:40px 24px;display:flex;flex-direction:column;gap:40px}
+.card{background:var(--surface);border-radius:14px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub)}
+.lead-note{font-size:14px;color:var(--sub)}
+.hint{font-size:14px;color:var(--sub)}
+
+/* たとえ。動くのは路線図の経路の上の点だけ */
+.metaphor{display:flex;flex-direction:column;gap:18px}
+.metaphor .big{font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.45}
+.two-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.two-maps figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.two-maps svg{width:100%;height:auto;display:block}
+.two-maps figcaption{font-size:14px;font-weight:700;line-height:1.7}
+.street{fill:none;stroke:var(--line);stroke-width:12}
+.walk{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.rail{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.route{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.stop{fill:var(--surface);stroke:var(--sub);stroke-width:3}
+.stop.on{stroke:var(--ink)}
+.map-lbl{fill:var(--ink);font-family:var(--body);font-weight:700;font-size:15px}
+.ride{fill:var(--blue);stroke:var(--surface);stroke-width:2}
+@media (prefers-reduced-motion: reduce){.ride{display:none}}
+
+/* 課題と答えの対 */
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr);gap:10px;align-items:stretch}
+.q,.ans{border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q{border:1px solid var(--line)}
+.ans{background:var(--bg)}
+.q h3,.ans h3{font-size:19px}
+.q .qno{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.08em}
+.q p,.ans p{font-size:15px;line-height:1.75}
+.ans .lbl{font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.to{display:flex;align-items:center;justify-content:center}
+.to svg{width:40px;height:24px;fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* 試せる図（質問を選ぶと、渡すものが変わる） */
+.ctrl-lbl{font-size:13px;color:var(--sub);font-weight:700}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:15px;line-height:1.5;text-align:left;border:2px solid var(--line);border-radius:14px;padding:8px 16px;min-height:44px;cursor:pointer;background:var(--surface);color:var(--ink)}
+.btn[aria-pressed="true"]{border-color:var(--ink);background:var(--bg);font-weight:700}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+.scroll{overflow-x:auto}
+.swipe{display:none}
+.calls{display:block;width:100%;min-width:640px;height:auto}
+.calls .wire{fill:none;stroke:var(--sub);stroke-width:1.5}
+.calls .wire.is-give{stroke:var(--go);stroke-width:3.5}
+.calls .box{fill:var(--surface);stroke:var(--sub);stroke-width:1.5;stroke-dasharray:5 4}
+.calls .name{fill:var(--sub);font-family:var(--mono);font-weight:500;font-size:14px}
+.calls .badge{display:none}
+.calls .badge rect{fill:var(--surface);stroke-width:2}
+.calls .badge text{font-family:var(--body);font-weight:700;font-size:12px}
+.calls .is-give .box{fill:var(--go-soft);stroke:var(--go);stroke-width:3;stroke-dasharray:none}
+.calls .is-read .box{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3;stroke-dasharray:none}
+.calls .is-give .name,.calls .is-read .name{fill:var(--ink);font-weight:700}
+.calls .is-give .badge,.calls .is-read .badge{display:inline}
+.calls .is-give .badge rect{stroke:var(--go)}
+.calls .is-give .badge text{fill:var(--go-text)}
+.calls .is-read .badge rect{stroke:var(--warn)}
+.calls .is-read .badge text{fill:var(--warn-text)}
+.head-n{fill:var(--sub)}
+.head-g{fill:var(--go)}
+.res{border:2px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.res.ok{border-color:var(--go);background:var(--go-soft)}
+.res.cond{border-color:var(--warn);background:var(--warn-soft)}
+.res .tag{font-size:14px;font-weight:700}
+.res .row{display:flex;flex-direction:column;gap:0}
+.res .k{font-size:12px;color:var(--sub);font-weight:700;font-family:var(--mono);letter-spacing:.04em}
+.res .v{font-size:17px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.res p{font-size:15px;line-height:1.75}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend i.g{background:var(--go-soft);border:2px solid var(--go)}
+.legend i.c{background:var(--warn-soft);border:2px solid var(--warn)}
+.legend i.n{border:2px dashed var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+
+/* 比率の棒（中立の色。グラフを使う側が濃い色） */
+.meter{display:flex;flex-direction:column;gap:8px}
+.meter h3{font-size:19px}
+.meter .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
+.meter .trk{background:var(--bg);border-radius:4px;height:20px}
+.meter .trk i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.meter .trk i.read{background:var(--sub)}
+.meter .val{font-family:var(--mono);font-weight:700;text-align:right}
+
+/* 仕組みの流れ（3段） */
+.sub-h{font-size:19px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.flow li{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;min-width:0}
+.flow li b{display:block;font-family:var(--mono);font-size:12px;color:var(--sub);letter-spacing:.08em}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--sub)}
+
+/* トレードオフ */
+.trade{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gain,.loss{background:var(--surface);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--ink);min-width:0}
+.loss{border-top-color:var(--sub)}
+.gain h3,.loss h3{font-size:22px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+
+/* 決めることの問い・道具の例・関連のカード */
+.decide,.alts,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dq{border-left:6px solid var(--sub);background:var(--bg);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dq b{font-family:var(--display);font-size:18px}
+.dq p{font-size:15px;line-height:1.7}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
+.rel b{font-family:var(--display);font-size:18px}
+.rel p{font-size:14px;line-height:1.7}
+.rel .form{font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+/* 評価（推移の年表。関連の項目は年表の外） */
+.radar{display:flex;flex-direction:column;gap:16px;border:2px solid var(--ink);border-radius:14px;padding:22px 26px}
+.radar-top{display:flex;gap:24px;align-items:center}
+.timeline{flex:none;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px;font-weight:700;border-left:3px solid var(--line);padding-left:14px;max-width:17em}
+.timeline .now{background:#E8C547;color:#14203A;padding:2px 10px;border-radius:4px}
+.timeline small{font-weight:500;color:var(--sub);font-family:var(--body);font-size:12px;line-height:1.6}
+
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface);min-width:0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:15px;margin-top:6px;color:var(--sub)}
+details p.etym{color:var(--ink);font-weight:500}
+.etym .w{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}
+.terms-note{font-size:14px;color:var(--sub)}
+
+footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--sub);border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .two,.terms,.two-maps{grid-template-columns:minmax(0,1fr)}
+  .pair,.flow{grid-template-columns:minmax(0,1fr)}
+  .to svg{transform:rotate(90deg)}
+  .swipe{display:block}
+  .flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}
+  .meter .row{grid-template-columns:minmax(0,1fr) 5em;gap:4px 10px}
+  .meter .row .who{grid-column:1 / -1}
+  .radar-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Vol.35 の索引</a> ／ <a href="graph-grounded-codebase-reasoning.html">Graph-grounded codebase reasoning の詳しい解説（出典つき）</a></div>
+    <div class="tags">
+      <span>Radar Vol.35</span><span>TECHNIQUES</span><span class="ring">TRIAL</span><span class="note">非公式の図解ページ・下書き</span>
+    </div>
+    <p class="ai-note">Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。出典は詳しい解説にあります。</p>
+    <h1>Graph-grounded codebase reasoning</h1>
+    <p class="name-hint">名前の手がかり: <span>Graph</span> 点と線の図 ＋ <span>grounded</span> 根拠に基づいた ＋ <span>codebase</span> ソースコードの全体 ＋ <span>reasoning</span> 筋道を立てて考えること</p>
+    <p class="lead">ソースコードやドキュメントと、その間のつながりを先にグラフ（点と線のデータ）にしておき、AI のコーディングエージェントに、ファイルを丸ごと読ませる代わりに必要な部分だけを渡す手法</p>
+    <svg class="loopline" viewBox="0 0 960 80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="駅が並ぶ1本の路線と、途中から分かれる枝線の絵">
+      <path class="shape" d="M240 30H720M480 30L520 62H640"/>
+      <circle class="node" r="6" cx="240" cy="30"/>
+      <circle class="node" r="6" cx="360" cy="30"/>
+      <circle class="node" r="6" cx="480" cy="30"/>
+      <circle class="node" r="6" cx="600" cy="30"/>
+      <circle class="node" r="6" cx="720" cy="30"/>
+      <circle class="node" r="6" cx="560" cy="62"/>
+      <circle class="node" r="6" cx="640" cy="62"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="card" aria-labelledby="s-meta">
+    <div class="metaphor">
+      <div class="eyebrow">たとえるなら（筆者の見立て）</div>
+      <p class="big" id="s-meta">知らない街を歩いて回る代わりに、路線図で経路を調べる</p>
+      <div class="two-maps">
+        <figure>
+          <svg viewBox="0 0 300 220" role="img" aria-label="縦横の格子になった街の通りを、すべての通りを順に通る1本の太い折れ線でたどる絵">
+            <defs><marker id="gg-walk-end" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+            <path class="street" d="M20 20H280M20 80H280M20 140H280M20 200H280M20 20V200M85 20V200M150 20V200M215 20V200M280 20V200"/>
+            <path class="walk" d="M20 20H280V80H20V140H280V200H20V20H85V200H150V20H215V200H280V26" marker-end="url(#gg-walk-end)"/>
+            <circle class="stop on" r="7" cx="20" cy="20"/>
+          </svg>
+          <figcaption>全部の通りを歩いて回る（ファイルを片端から読む）</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 300 220" role="img" aria-label="2本の路線が1つの乗換駅で交わる路線図。出発駅から乗換駅を通って目的の駅までの経路だけが太い">
+            <path class="rail" d="M20 160H280M150 30V200"/>
+            <path class="route" id="gg-route" d="M30 160H150V40"/>
+            <circle class="stop on" r="8" cx="30" cy="160"/>
+            <circle class="stop on" r="8" cx="90" cy="160"/>
+            <circle class="stop on" r="11" cx="150" cy="160"/>
+            <circle class="stop" r="8" cx="215" cy="160"/>
+            <circle class="stop" r="8" cx="275" cy="160"/>
+            <circle class="stop on" r="8" cx="150" cy="40"/>
+            <circle class="stop on" r="8" cx="150" cy="100"/>
+            <circle class="stop" r="8" cx="150" cy="200"/>
+            <text class="map-lbl" x="30" y="140" text-anchor="middle">出発</text>
+            <text class="map-lbl" x="164" y="142">乗換</text>
+            <text class="map-lbl" x="166" y="45">目的</text>
+            <circle class="ride" r="6"><animateMotion dur="4s" begin="0s" repeatCount="indefinite"><mpath href="#gg-route"/></animateMotion></circle>
+          </svg>
+          <figcaption>路線図で乗り換えの経路を調べる（グラフの必要な部分だけを見る）</figcaption>
+        </figure>
+      </div>
+      <p>路線図には、駅の中の様子までは描かれていません。同じように、グラフも、コードの中身を細かく知りたいときには向きません（筆者の見立て）。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-issue">
+    <h2 id="s-issue">3つの課題と、この手法の答え</h2>
+    <p class="lead-note">コーディングエージェントは、大きなコードベースを理解するとき、ファイルの名前や文字列で検索し（<code>grep</code> や <code>find</code> などのコマンド）、見つかったファイルを読む、という作業を繰り返します。この方法の3つの課題と、解説の答えを対で並べています。このページの「Codebase-Memory の論文」は Vogel らの <a href="https://arxiv.org/abs/2603.27277">arXiv:2603.27277</a>、「RIG の論文」は Cherny-Shahar と Yehudai の <a href="https://arxiv.org/abs/2601.10112">arXiv:2601.10112</a> です。</p>
+    <div class="pairs">
+      <div class="pair">
+        <div class="q"><span class="qno">課題1</span><h3>つながりが見えにくい</h3><p>ある関数を変えたときの影響は、呼び出し元の、そのまた呼び出し元へとたどらないと分かりません。文字列の検索では、参照を1つずつ繰り返したどらない限り、こうした間接のつながりをつかめません（Codebase-Memory の論文）。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>関係を先に線にしておく</h3><p>呼び出しや読み込みを前もって線として記録しておくので、呼び出し元の連なりを、線をたどる1つの問い合わせで取り出せます。Codebase-Memory の論文の道具には、呼び出しの連鎖をどちらの向きにもたどる機能と、変更の差分から影響を調べる機能があります。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題2</span><h3>読む量が増える</h3><p>たどるたびにファイルを読むので、トークン（LLM〈大規模言語モデル〉が文章を数える単位で、料金の基準）を使い、コンテキスト（一度に LLM に渡す情報）の中の大事な情報を見失う危険も増えます（Codebase-Memory の論文）。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>関係のある部分だけを渡す</h3><p>Codebase-Memory の論文の実験では、1つの質問に使うトークンが、ファイルを読んで <code>grep</code> で探すエージェントの約1万に対し、グラフを使うエージェントは約1,000でした。ただし、回答の質は下がっています。</p></div>
+      </div>
+      <div class="pair">
+        <div class="q"><span class="qno">課題3</span><h3>ビルドとテストの構成をつかみにくい</h3><p>RIG の論文は、リポジトリを扱うコーディングエージェントが、ビルドやテストの構造をなかなか正しくつかめず、とくに複数の言語が混ざったプロジェクトで苦労すると述べています。</p></div>
+        <div class="to" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h30M24 4l8 8-8 8"/></svg></div>
+        <div class="ans"><span class="lbl">答え</span><h3>構成そのものをグラフにして渡す</h3><p>RIG の論文は、ビルドとテストの情報から部品と依存関係のグラフを作り、エージェントに渡します。</p></div>
+      </div>
+    </div>
+    <p class="hint"><a href="#s-lab">「試してみる」</a>で、課題1と課題2の答えを試せます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-lab">
+    <h2 id="s-lab">試してみる: 何を聞くかで、渡すものが変わる</h2>
+    <p class="hint">課題1（つながりが見えにくい）と課題2（読む量が増える）の答えを試せます。10個の関数でできた、架空の小さなお店のコードです（説明のための例。筆者の整理で、実際の道具の出力ではありません）。矢印は、呼び出す側から呼ばれる側へ向いています。質問を選ぶと、エージェントに何を渡すとよいかが変わります。「向く」の札は、Codebase-Memory の論文の実験をもとにした筆者の見立てです。</p>
+    <p class="hint swipe">図は横にスクロールできます。</p>
+    <div class="ctrls" id="lctrl" hidden>
+      <span class="ctrl-lbl">質問</span>
+      <div class="toggles" role="group" aria-label="エージェントへの質問">
+        <button type="button" class="btn" data-s="0" aria-pressed="true">calcTotal を変えると、どこに影響する？</button>
+        <button type="button" class="btn" data-s="1" aria-pressed="false">いちばん多くの所から呼ばれている関数は？</button>
+        <button type="button" class="btn" data-s="2" aria-pressed="false">calcTotal の中身は、どう計算している？</button>
+        <button type="button" class="btn" data-s="3" aria-pressed="false">formatYen を呼んでいる行を、漏れなく全部見せて</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <svg class="calls" id="lsvg" viewBox="0 0 760 340" role="img" aria-label="10個の関数の呼び出しの図。loginPage は checkUser を、checkoutPage は createOrder を、createOrder は calcTotal を、calcTotal は taxRate と formatYen を、invoiceJob は makeInvoice を、makeInvoice は calcTotal と formatYen を、salesReport は formatYen を呼びます。calcTotal と、その呼び出し元の createOrder・makeInvoice・checkoutPage・invoiceJob の5個に「渡す」の札が付いています">
+        <defs>
+          <marker id="gg-call-n" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-n" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="gg-call-g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="head-g" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <path class="wire" data-e="login" d="M155 52H215" marker-end="url(#gg-call-n)"/>
+        <path class="wire is-give" data-e="co" d="M155 132H215" marker-end="url(#gg-call-g)"/>
+        <path class="wire is-give" data-e="ot" d="M350 124H410" marker-end="url(#gg-call-g)"/>
+        <path class="wire" data-e="tax" d="M545 132H605" marker-end="url(#gg-call-n)"/>
+        <path class="wire is-give" data-e="im" d="M155 212H215" marker-end="url(#gg-call-g)"/>
+        <path class="wire is-give" data-e="mt" d="M350 202H380V144H410" marker-end="url(#gg-call-g)"/>
+        <path class="wire" data-e="mf" d="M282 234V282H605" marker-end="url(#gg-call-n)"/>
+        <path class="wire" data-e="tf" d="M477 154V240H672V270" marker-end="url(#gg-call-n)"/>
+        <path class="wire" data-e="sf" d="M155 302H605" marker-end="url(#gg-call-n)"/>
+        <g data-n="loginPage"><rect class="box" x="20" y="30" width="135" height="44" rx="8"/><text class="name" x="87.5" y="57" text-anchor="middle">loginPage</text><g class="badge"><rect x="28" y="21" width="40" height="18" rx="6"/><text x="48" y="34.5" text-anchor="middle"></text></g></g>
+        <g data-n="checkUser"><rect class="box" x="215" y="30" width="135" height="44" rx="8"/><text class="name" x="282.5" y="57" text-anchor="middle">checkUser</text><g class="badge"><rect x="223" y="21" width="40" height="18" rx="6"/><text x="243" y="34.5" text-anchor="middle"></text></g></g>
+        <g data-n="checkoutPage" class="is-give"><rect class="box" x="20" y="110" width="135" height="44" rx="8"/><text class="name" x="87.5" y="137" text-anchor="middle">checkoutPage</text><g class="badge"><rect x="28" y="101" width="40" height="18" rx="6"/><text x="48" y="114.5" text-anchor="middle">渡す</text></g></g>
+        <g data-n="createOrder" class="is-give"><rect class="box" x="215" y="110" width="135" height="44" rx="8"/><text class="name" x="282.5" y="137" text-anchor="middle">createOrder</text><g class="badge"><rect x="223" y="101" width="40" height="18" rx="6"/><text x="243" y="114.5" text-anchor="middle">渡す</text></g></g>
+        <g data-n="calcTotal" class="is-give"><rect class="box" x="410" y="110" width="135" height="44" rx="8"/><text class="name" x="477.5" y="137" text-anchor="middle">calcTotal</text><g class="badge"><rect x="418" y="101" width="40" height="18" rx="6"/><text x="438" y="114.5" text-anchor="middle">渡す</text></g></g>
+        <g data-n="taxRate"><rect class="box" x="605" y="110" width="135" height="44" rx="8"/><text class="name" x="672.5" y="137" text-anchor="middle">taxRate</text><g class="badge"><rect x="613" y="101" width="40" height="18" rx="6"/><text x="633" y="114.5" text-anchor="middle"></text></g></g>
+        <g data-n="invoiceJob" class="is-give"><rect class="box" x="20" y="190" width="135" height="44" rx="8"/><text class="name" x="87.5" y="217" text-anchor="middle">invoiceJob</text><g class="badge"><rect x="28" y="181" width="40" height="18" rx="6"/><text x="48" y="194.5" text-anchor="middle">渡す</text></g></g>
+        <g data-n="makeInvoice" class="is-give"><rect class="box" x="215" y="190" width="135" height="44" rx="8"/><text class="name" x="282.5" y="217" text-anchor="middle">makeInvoice</text><g class="badge"><rect x="223" y="181" width="40" height="18" rx="6"/><text x="243" y="194.5" text-anchor="middle">渡す</text></g></g>
+        <g data-n="salesReport"><rect class="box" x="20" y="270" width="135" height="44" rx="8"/><text class="name" x="87.5" y="297" text-anchor="middle">salesReport</text><g class="badge"><rect x="28" y="261" width="40" height="18" rx="6"/><text x="48" y="274.5" text-anchor="middle"></text></g></g>
+        <g data-n="formatYen"><rect class="box" x="605" y="270" width="135" height="44" rx="8"/><text class="name" x="672.5" y="297" text-anchor="middle">formatYen</text><g class="badge"><rect x="613" y="261" width="40" height="18" rx="6"/><text x="633" y="274.5" text-anchor="middle"></text></g></g>
+      </svg>
+    </div>
+    <div class="legend" aria-hidden="true"><span id="lg-give"><i class="g"></i>グラフから渡す</span><span id="lg-read" hidden><i class="c"></i>ファイルを読む・検索する</span><span id="lg-none"><i class="n"></i>渡さない</span></div>
+    <div class="res ok" id="lres" aria-live="polite">
+      <span class="tag">【グラフに向く】</span>
+      <div class="row"><span class="k">エージェントに渡すもの</span><span class="v">calcTotal と、そこへつながる呼び出し元（10個のうち5個）</span></div>
+      <p>呼び出し元の、そのまた呼び出し元まで、線をたどる1つの問い合わせで取り出せます。文字列の検索では、参照を1つずつ繰り返したどらない限り、こうした間接のつながりをつかめません（Codebase-Memory の論文）。ただし、影響を受ける部品などを漏れなく挙げる、依存関係の質問で、1つのエージェント（Cursor）がグラフを浅くしかたどらず、悪化した例も、まれにあります（RIG の論文）。</p>
+    </div>
+    <noscript>
+      <p class="hint">質問の切り替えはスクリプトで動かします。図は1つめの質問の状態です。4つの質問の要約を表で示します。</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>質問</th><th>向き</th><th>エージェントに渡すもの</th></tr></thead>
+        <tbody>
+          <tr><td>calcTotal を変えると、どこに影響する？</td><td>グラフに向く</td><td>calcTotal と、そこへつながる呼び出し元（10個のうち5個）</td></tr>
+          <tr><td>いちばん多くの所から呼ばれている関数は？</td><td>グラフに向く</td><td>formatYen と、それを呼ぶ3つの関数（10個のうち4個）</td></tr>
+          <tr><td>calcTotal の中身は、どう計算している？</td><td>読む・検索するほうが向く</td><td>calcTotal のソースコード</td></tr>
+          <tr><td>formatYen を呼んでいる行を、漏れなく全部見せて</td><td>読む・検索するほうが向く</td><td>全部のファイルを grep で検索して見つかった行</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </noscript>
+  </section>
+
+  <section class="card" aria-labelledby="s-cost">
+    <h2 id="s-cost">節約と引き換えになるもの</h2>
+    <p class="lead-note">Codebase-Memory の論文が、31のプログラミング言語から1つずつ選んだ実在のリポジトリで、グラフを使うエージェントと、ファイルを読んで <code>grep</code> で探すエージェントを比べた結果です（モデルはどちらも同じ）。</p>
+    <div class="meter">
+      <h3>1問あたりのトークン</h3>
+      <p class="hint">少ないほど節約</p>
+      <div class="row"><span class="who">グラフを使う</span><span class="trk" aria-hidden="true"><i style="width:10%"></i></span><span class="val">約1,000</span></div>
+      <div class="row"><span class="who">ファイルを読んで探す</span><span class="trk" aria-hidden="true"><i class="read" style="width:100%"></i></span><span class="val">約1万</span></div>
+    </div>
+    <div class="meter">
+      <h3>回答の質（0〜1の点）</h3>
+      <p class="hint">高いほどよい</p>
+      <div class="row"><span class="who">グラフを使う</span><span class="trk" aria-hidden="true"><i style="width:83%"></i></span><span class="val">0.83</span></div>
+      <div class="row"><span class="who">ファイルを読んで探す</span><span class="trk" aria-hidden="true"><i class="read" style="width:92%"></i></span><span class="val">0.92</span></div>
+    </div>
+    <p>グラフを使う側の点が最も低かったのは、マクロ（コンパイルの前に別のコードに置き換わる書き方）の多い C のリポジトリでした（0.58 対 1.00）。論文は、構文解析の結果にマクロが現れないことを理由に挙げています。</p>
+    <p class="hint">採点したのは論文の第一著者1人で、著者らはグラフを使う側の道具（Codebase-Memory）の開発者でもあります。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-mech">
+    <h2 id="s-mech">仕組みの例</h2>
+    <h3 class="sub-h">基本の流れ（筆者の整理）</h3>
+    <ol class="flow">
+      <li><b>1 グラフを作る</b>ソースコードを構文解析し、関数・クラス・ファイルなどをノード（点）、呼び出し・読み込み・継承などの関係をエッジ（線）として抽出する</li>
+      <li><b>2 エージェントがグラフに問い合わせる</b>「この関数を呼んでいるのはどこか」「AとBはどうつながっているか」を、検索の代わりにグラフで調べる</li>
+      <li><b>3 必要な部分だけを渡す</b>答えに関係する部分のグラフ（部分グラフ）と、該当するコードだけを LLM に渡す</li>
+    </ol>
+    <h3 class="sub-h">3つの例</h3>
+    <div class="alts">
+      <div class="rel"><b>例1: <a href="https://github.com/Graphify-Labs/graphify">Graphify</a></b><p>コードベースと、ドキュメント・SQL のスキーマ・設定ファイル・PDF などを、1つの問い合わせ可能な知識のグラフにする道具です。ベクトルのデータベースや埋め込み（文章を数値の並びに変えたもの）は使いません。</p><p>コードの解析は手元で行い、LLM は使いません。各エッジには、ソースに明示されていたもの（EXTRACTED）か、Graphify が解決したもの（INFERRED。推定を含む）かの印が付きます。</p><p>ドキュメント・PDF・画像・動画は、利用者のエージェントのモデルか、設定した API の LLM で意味を読み取って、同じグラフに入れます（動画と音声の文字起こしは手元で行います）。つまり、読み取る内容は外部の LLM に送られえます。</p></div>
+      <div class="rel"><b>例2: Codebase-Memory</b><p>Codebase-Memory の論文の著者らが作った道具です。tree-sitter（多くの言語に対応した構文解析の道具）でソースコードを解析し、関数・クラス・ファイルなどのノードと、呼び出し・読み込み・継承などのエッジを、手元の1つのデータベースのファイル（SQLite）に保存します。呼び出しの線には、どのくらい確かかの度合いが付きます。エージェントには MCP（AI のアプリとツールをつなぐ共通の約束事）のツールとして見せます。</p></div>
+      <div class="rel"><b>例3: ビルドとテストの構造のグラフ（RIG）</b><span class="form">課題3（ビルドとテストの構成をつかみにくい）への答え</span><p>RIG の論文が提案する Repository Intelligence Graph（RIG）は、ソースの中身ではなく、ビルドできる部品・テスト・外部のパッケージなどと、その依存関係を、ビルドとテストの情報（CMake と CTest）から、論文の道具 SPADE が決まった手順で作るグラフです。JSON の形でエージェントに渡します。自動で作れるのは CMake のプロジェクトだけで、評価に使ったほかのビルドの仕組みのリポジトリでは、同じ形式で手作業で作っています。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-tools">
+    <h2 id="s-tools">実現するための道具の例</h2>
+    <p class="lead-note">次は、コードの関係をグラフにして、コーディングエージェントから問い合わせられるようにする道具の例です（推奨でも網羅でもありません。2027-01-01 時点のものです）。</p>
+    <div class="tools">
+      <div class="rel"><b><a href="https://github.com/Graphify-Labs/graphify">Graphify</a></b><span class="form">OSS（リポジトリに Apache-2.0 と MIT のライセンスのファイルがある）</span><p>コードとドキュメントなどを1つのグラフにする。Radar のこの項目のページで、道具の例として挙げられている。</p></div>
+      <div class="rel"><b><a href="https://github.com/DeusData/codebase-memory-mcp">Codebase-Memory</a></b><span class="form">OSS（MIT）</span><p>コードを手元で解析してグラフにし、MCP のツールとして見せる。索引とグラフの問い合わせに、外部のサービスや API キーは要らない。</p></div>
+      <div class="rel"><b><a href="https://github.com/colbymchenry/codegraph">CodeGraph</a></b><span class="form">OSS（MIT）</span><p>関数などの記号・呼び出し・依存のグラフを手元に作る。既定では、ファイルが変わると自動で更新する。<a href="https://github.com/colbymchenry/codegraph/blob/main/TELEMETRY.md">匿名の利用統計</a>を既定で送る（ソースコードやファイル名は送らず、止める設定がある）。</p></div>
+      <div class="rel"><b><a href="https://docs.gitlab.com/orbit/how-it-works/">GitLab Orbit</a></b><span class="form">商用の製品（GitLab 側のグラフは Premium・Ultimate。手元のコードだけを解析する CLI の機能は Free でも使える）</span><p>GitLab 側のグラフは、コードの定義や読み込みに、マージリクエスト・パイプラインなどの開発の記録を合わせて1つにする。コードは既定のブランチだけが対象。マージ前のコードには、<a href="https://docs.gitlab.com/orbit/cli/">CLI の手元のグラフ</a>を使う。</p></div>
+    </div>
+  </section>
+
+  <section class="trade" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ</h2>
+    <p class="lead-note">位置づけ: エージェントに渡すコンテキストを「どう選ぶか」の手法の1つです。文章の意味の近さで探す RAG（検索拡張生成）に対し、こちらはコードの構造上のつながりで探します（筆者の見立て）。</p>
+    <div class="two">
+      <section class="gain" aria-labelledby="s-gain">
+        <h3 id="s-gain">メリット</h3>
+        <ul>
+          <li><b>トークンと手数の節約</b>: Codebase-Memory の論文の実験では、トークンは約10分の1、ツールの呼び出しは半分ほどでした</li>
+          <li><b>構造の理解</b>: RIG の論文では、Claude Code・Cursor・Codex の3つのエージェントに、8つのリポジトリについて30問ずつ答えさせました。RIG を渡すと、渡さない場合に比べて、正答率が平均で（相対的に）12.2%上がり、完了までの時間が53.9%短くなりました。正答率の伸び（同じく相対的な値）は、複数の言語が混ざったリポジトリで17.7%、1つの言語のリポジトリで6.6%でした</li>
+        </ul>
+      </section>
+      <section class="loss" aria-labelledby="s-loss">
+        <h3 id="s-loss">デメリット・注意点</h3>
+        <ul>
+          <li><b>回答の質が下がることがある</b>: Codebase-Memory の論文の全体の結果では、少ないトークンと引き換えに、回答の質が0.92から0.83に下がっています。グラフを検索の置き換えにせず、質問に合わせて使い分けるのがよさそうです（後半は筆者の見立て）</li>
+          <li><b>グラフをたどりきれないことがある</b>: RIG の論文の要旨も、まれに悪化した例があり、グラフを使った推論の質が引き続き重要な要因だとしています。論文の詳しい分析では、問いごとに悪化したのは1つのエージェント（Cursor）の240問中4問で、グラフを浅くしかたどらなかったことが原因とされています。4問とも、影響を受ける部品などを漏れなく挙げる、依存関係の質問でした</li>
+          <li><b>グラフの鮮度</b>: コードが変わればグラフも作り直す必要がある。古いグラフは、誤った経路を自信を持って示しうる（筆者の見立て）</li>
+          <li><b>推定の関係</b>: 推定で作ったエッジ（Graphify の INFERRED など）は、間違っている可能性がある（筆者の見立て）</li>
+          <li><b>外部への送信</b>: Graphify では、ドキュメント・PDF・画像・動画の解析に LLM を使うため、社外秘の資料を入れるなら送信先を確かめる</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-decide">
+    <h2 id="s-decide">試すときに考える6つのこと</h2>
+    <p class="lead-note">採用を判断するときの観点を、詳しい解説の第5節から並べました。</p>
+    <div class="decide">
+      <div class="dq"><b>規模と複雑さは？</b><p>小さなリポジトリなら、エージェントの普通の検索で足りることが多い。大きく、言語やモジュールの境界が多いほど試す価値がある（筆者の見立て。RIG の論文でも複数言語で効果が大きい）。</p></div>
+      <div class="dq"><b>質問の種類は？</b><p>影響の範囲やつながりを聞くことが多いか、コードの中身を細かく聞くことが多いか。前者が多いほどグラフに向く（Codebase-Memory の論文の実験をもとにした筆者の見立て）。</p></div>
+      <div class="dq"><b>どう測る？</b><p>同じ課題を、グラフありとなしで解かせ、正答率・時間・トークンを比べる（筆者の見立て）。</p></div>
+      <div class="dq"><b>いつ作り直す？</b><p>グラフをいつ作り直すか（変更のたび、コミットのたびなど）を決める。Graphify には、ファイルの変更を見て作り直す機能（<code>graphify watch</code>）、コミットやブランチの切り替えのたびに作り直す設定（<code>graphify hook install</code>）、変わったファイルだけを抽出し直す指定（<code>--update</code>）がある。</p></div>
+      <div class="dq"><b>データの扱いは？</b><p>手元だけで完結する部分と、外に送る部分を分けて把握する。</p></div>
+      <div class="dq"><b>依存先は？</b><p>道具が新しく、出力の形式が変わりうる。Graphify のグラフのファイルには形式の版が書かれているので、それを確かめる（前半は筆者の見立て）。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-alts">
+    <h2 id="s-alts">関連技術・代替技術</h2>
+    <p class="lead-note">Code intelligence as agentic tooling は Radar のこの項目のページの関連の項目で、ほかは詳しい解説が挙げたものです。</p>
+    <div class="alts">
+      <div class="rel"><b>Code intelligence as agentic tooling</b><span class="form">Techniques・Assess・2026年4月</span><p>Radar のこの項目のページに、関連の項目として載っています。Thoughtworks は、この手法をその項目の流れをくむものと位置づけています。</p></div>
+      <div class="rel"><b>普通の検索（grep・find）</b><p>いちばん簡単な代替。比べる基準にもなる。</p></div>
+      <div class="rel"><b>言語サーバー（LSP）</b><p>エディタが「定義へ移動」「参照の一覧」を出すための仕組み。コードの構造を問い合わせる別の手段（筆者の見立て）。</p></div>
+      <div class="rel"><b>RAG</b><p>意味の近さで文書を探して渡す方法。構造ではなく内容の近さを使う。</p></div>
+      <div class="rel"><b>MCP</b><p>グラフをエージェントのツールとして公開する経路。</p></div>
+    </div>
+  </section>
+
+  <section class="radar" aria-labelledby="s-radar">
+    <div class="radar-top">
+      <div class="timeline">
+        <span><span class="now">2026年11月 Trial</span></span>
+        <small>新規か移動かは Radar のページに明記なし</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="eyebrow" id="s-radar">THOUGHTWORKS の評価（Vol.35・2026年11月、要旨）</div>
+        <p>Thoughtworks は、グラフの必要な部分だけを渡せばトークンの費用を抑えられ、文章の検索では見落とす依存も拾えると見ています。一方で、単純な道具より悪くなる場合もあるという研究を挙げ、どんなときに効くのかを試して見極めてほしいとしています。</p>
+        <p class="hint"><a href="https://www.thoughtworks.com/en-us/radar/techniques/graph-grounded-codebase-reasoning">Radar のこの項目のページ（Thoughtworks）</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-terms" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="s-terms">用語（タップで開く）</h2>
+    <p class="terms-note">下線の字は元の語（英単語・略語）で、＝のあとがその意味、または略語の元の綴りです。覚えるための手がかりにしてください。</p>
+    <div class="terms">
+      <details><summary>グラフ</summary><p class="etym"><span class="w">graph</span> ＝ 図・図表</p><p>ものを点（ノード）、関係を線（エッジ）で表したデータの形。棒グラフなどの統計の図とは別のもの。</p></details>
+      <details><summary>ノード／エッジ</summary><p class="etym"><span class="w">node</span> ＝ 結び目・節 ／ <span class="w">edge</span> ＝ 縁・へり</p><p>グラフの点と線。ここでは、関数やファイルがノード、呼び出しや読み込みがエッジにあたる。</p></details>
+      <details><summary>部分グラフ</summary><p class="etym"><span class="w">subgraph</span> ＝ 下位の ＋ グラフ</p><p>グラフ全体から、必要な点と線だけを抜き出したもの。</p></details>
+      <details><summary>コーディングエージェント</summary><p class="etym"><span class="w">coding agent</span> ＝ コードを書く ＋ 代わりに動くもの</p><p>コードの読み書きやコマンドの実行を自分で行いながら、開発の作業を進める AI の仕組み。</p></details>
+      <details><summary>コンテキスト</summary><p class="etym"><span class="w">context</span> ＝ 文脈</p><p>LLM（大規模言語モデル）に一度に渡す、指示・会話・資料などの情報の全体。</p></details>
+      <details><summary>トークン</summary><p class="etym"><span class="w">token</span> ＝ しるし・引換券</p><p>LLM が文章を数える単位。多くのサービスの料金はトークンの数で決まる。</p></details>
+      <details><summary>grep / find</summary><p class="etym"><span class="w">grep</span> ＝ 古いエディタ ed の命令 g/re/p（global / regular expression / print）から ／ <span class="w">find</span> ＝ 見つける</p><p>ファイルの中の文字列や、ファイルの名前を探すコマンド。</p></details>
+      <details><summary>構文解析</summary><p class="etym"><span class="w">parsing</span> ＝ 文を文法の要素に分けること</p><p>ソースコードを読み、関数・クラス・呼び出しなどの構造に分解すること。</p></details>
+      <details><summary>tree-sitter</summary><p>多くのプログラミング言語に対応した、構文解析のための道具。</p></details>
+      <details><summary>マクロ</summary><p class="etym"><span class="w">macro</span> ＝ macroinstruction（大きな命令）の略</p><p>短く書いた名前を、コンパイルの前に別のコードに置き換える書き方。</p></details>
+      <details><summary>埋め込み</summary><p class="etym"><span class="w">embedding</span> ＝ 埋め込むこと</p><p>文章などを、意味の近さを比べられる数値の並びに変えたもの。RAG でよく使う。</p></details>
+      <details><summary>RAG（検索拡張生成）</summary><p class="etym"><span class="w">RAG</span> ＝ Retrieval-Augmented Generation の略（検索で補強した生成）</p><p>質問に関係のある文書を検索し、その部分を LLM に渡して答えさせる手法。</p></details>
+      <details><summary>CMake</summary><p>C や C++ などのプロジェクトで、ビルドの手順を記述・生成する仕組み。</p></details>
+      <details><summary>MCP</summary><p class="etym"><span class="w">MCP</span> ＝ Model Context Protocol の略（モデルにコンテキストを渡すための約束事）</p><p>AI のアプリと外部のツールやデータをつなぐための共通の約束事（プロトコル）。</p></details>
+      <details><summary>言語サーバー（LSP）</summary><p class="etym"><span class="w">LSP</span> ＝ Language Server Protocol の略（言語サーバーとやりとりするための約束事）</p><p>エディタに、定義の場所や参照の一覧などのコードの情報を提供する仕組みと、その約束事。</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    非公式の資料です（Thoughtworks とは関係がありません）。Claude Code（AI）が作成しました。内容の正確さを人は個別に確かめていません。状態: 下書き。<br>
+    このページの内容は、<a href="graph-grounded-codebase-reasoning.html">Graph-grounded codebase reasoning の詳しい解説</a>（Markdown）にもとづいています。出典（一次情報へのリンク）と詳しい説明は、詳しい解説を参照してください。内容の確認日: 2027-01-01。<br>
+    Radar の項目のページ: <a href="https://www.thoughtworks.com/en-us/radar/techniques/graph-grounded-codebase-reasoning">thoughtworks.com/radar</a> ／ 文章のライセンス: CC BY 4.0（詳しくは <a href="https://github.com/SanghunIm1991/tech-radar-japanese-guide#readme">README</a>）
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 試せる図は、説明のための架空のコード（筆者の整理）。根拠の文は詳しい解説の第2節〜第4節による
+  var ALL=['loginPage','checkUser','checkoutPage','createOrder','calcTotal','taxRate','invoiceJob','makeInvoice','salesReport','formatYen'];
+  var BASE='10個の関数の呼び出しの図。loginPage は checkUser を、checkoutPage は createOrder を、createOrder は calcTotal を、calcTotal は taxRate と formatYen を、invoiceJob は makeInvoice を、makeInvoice は calcTotal と formatYen を、salesReport は formatYen を呼びます。';
+  var Q=[
+    {cls:'ok',tag:'グラフに向く',state:'is-give',badge:'渡す',nodes:['calcTotal','createOrder','makeInvoice','checkoutPage','invoiceJob'],edges:['co','ot','im','mt'],
+     give:'calcTotal と、そこへつながる呼び出し元（10個のうち5個）',
+     why:'呼び出し元の、そのまた呼び出し元まで、線をたどる1つの問い合わせで取り出せます。文字列の検索では、参照を1つずつ繰り返したどらない限り、こうした間接のつながりをつかめません（Codebase-Memory の論文）。ただし、影響を受ける部品などを漏れなく挙げる、依存関係の質問で、1つのエージェント（Cursor）がグラフを浅くしかたどらず、悪化した例も、まれにあります（RIG の論文）。',
+     aria:'calcTotal と、その呼び出し元の createOrder・makeInvoice・checkoutPage・invoiceJob の5個に「渡す」の札が付いています'},
+    {cls:'ok',tag:'グラフに向く',state:'is-give',badge:'渡す',nodes:['formatYen','makeInvoice','calcTotal','salesReport'],edges:['mf','tf','sf'],
+     give:'formatYen と、それを呼ぶ3つの関数（10個のうち4個）',
+     why:'多くの場所から使われている中心の関数を見つける質問と、呼び出し元を順位づけする質問では、グラフを使う側が、31言語のうち19言語で、ファイルを読む側と同等以上でした（Codebase-Memory の論文）。',
+     aria:'formatYen と、それを呼ぶ makeInvoice・calcTotal・salesReport の4個に「渡す」の札が付いています'},
+    {cls:'cond',tag:'読む・検索するほうが向く',state:'is-read',badge:'読む',nodes:['calcTotal'],edges:[],
+     give:'calcTotal のソースコード',
+     why:'Codebase-Memory の論文のグラフは、ソースの行そのものを保存していません。ソースの全文が要る質問では、31言語のうち16言語で、ファイルを読む側が勝ちました（Codebase-Memory の論文）。',
+     aria:'calcTotal だけに「読む」の札が付いています'},
+    {cls:'cond',tag:'読む・検索するほうが向く',state:'is-read',badge:'検索',nodes:ALL,edges:[],
+     give:'全部のファイルを grep で検索して見つかった行',
+     why:'Codebase-Memory の論文のグラフは、ソースの行そのものを保存していません。呼び出している箇所を grep で漏れなく拾う質問では、31言語のうち10言語で、ファイルを読む側が勝ちました（Codebase-Memory の論文）。',
+     aria:'10個の全部に「検索」の札が付いています'}
+  ];
+  var btns=document.querySelectorAll('#lctrl [data-s]');
+  var svg=document.getElementById('lsvg');
+  var box=document.getElementById('lres');
+  function el(tag,cls,text){
+    var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e;
+  }
+  function render(n){
+    var q=Q[n];
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed',String(i===n)); }
+    svg.querySelectorAll('[data-n]').forEach(function(g){
+      var on=q.nodes.indexOf(g.getAttribute('data-n'))>=0;
+      g.setAttribute('class',on?q.state:'');
+      g.querySelector('.badge text').textContent=on?q.badge:'';
+    });
+    svg.querySelectorAll('[data-e]').forEach(function(p){
+      var on=q.edges.indexOf(p.getAttribute('data-e'))>=0;
+      p.setAttribute('class',on?'wire is-give':'wire');
+      p.setAttribute('marker-end',on?'url(#gg-call-g)':'url(#gg-call-n)');
+    });
+    svg.setAttribute('aria-label',BASE+q.aria);
+    box.className='res '+q.cls; box.textContent='';
+    var row=el('div','row'); row.appendChild(el('span','k','エージェントに渡すもの')); row.appendChild(el('span','v',q.give));
+    box.appendChild(el('span','tag','【'+q.tag+'】')); box.appendChild(row); box.appendChild(el('p','',q.why));
+    document.getElementById('lg-give').hidden=q.state!=='is-give';
+    document.getElementById('lg-read').hidden=q.state!=='is-read';
+    document.getElementById('lg-none').hidden=q.nodes.length===ALL.length;
+  }
+  for(var j=0;j<btns.length;j++){ btns[j].addEventListener('click',function(e){ render(parseInt(e.currentTarget.getAttribute('data-s'),10)); }); }
+  document.getElementById('lctrl').hidden=false;
+})();
+</script>
+</body>
+</html>
