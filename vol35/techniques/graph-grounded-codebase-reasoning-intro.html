@@ -268,7 +268,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
           <figcaption>路線図で乗り換えの経路を調べる（グラフの必要な部分だけを見る）</figcaption>
         </figure>
       </div>
-      <p>路線図には、駅の中の様子までは描かれていません。同じように、グラフも、コードの中身を細かく知りたいときには向きません（筆者の見立て）。</p>
+      <p>路線図には、駅の中の様子までは描かれていません。同じように、グラフも、コードの中身を細かく知りたいときには向きません（Codebase-Memory の論文）。</p>
     </div>
   </section>
 
@@ -297,7 +297,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
 
   <section class="card" aria-labelledby="s-lab">
     <h2 id="s-lab">試してみる: 何を聞くかで、渡すものが変わる</h2>
-    <p class="hint">課題1（つながりが見えにくい）と課題2（読む量が増える）の答えを試せます。10個の関数でできた、架空の小さなお店のコードです（説明のための例。筆者の整理で、実際の道具の出力ではありません）。矢印は、呼び出す側から呼ばれる側へ向いています。質問を選ぶと、エージェントに何を渡すとよいかが変わります。「向く」の札は、Codebase-Memory の論文の実験をもとにした筆者の見立てです。</p>
+    <p class="hint">課題1（つながりが見えにくい）と課題2（読む量が増える）の答えを試せます。10個の関数でできた、架空の小さなお店のコードです（説明のための例。筆者の整理で、実際の道具の出力ではありません）。矢印は、呼び出す側から呼ばれる側へ向いています。質問を選ぶと、エージェントに何を渡すとよいかが変わります。「向く」の札は、Codebase-Memory の論文が挙げる、グラフとファイルを読む方法それぞれの得意な質問に合わせています。</p>
     <p class="hint swipe">図は横にスクロールできます。</p>
     <div class="ctrls" id="lctrl" hidden>
       <span class="ctrl-lbl">質問</span>
@@ -417,8 +417,9 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
       <section class="loss" aria-labelledby="s-loss">
         <h3 id="s-loss">デメリット・注意点</h3>
         <ul>
-          <li><b>回答の質が下がることがある</b>: Codebase-Memory の論文の全体の結果では、少ないトークンと引き換えに、回答の質が0.92から0.83に下がっています。グラフを検索の置き換えにせず、質問に合わせて使い分けるのがよさそうです（後半は筆者の見立て）</li>
+          <li><b>回答の質が下がることがある</b>: Codebase-Memory の論文の全体の結果では、少ないトークンと引き換えに、回答の質が0.92から0.83に下がっています。論文は、グラフだけに頼らず、ファイルを読む方法と組み合わせることを示唆しています</li>
           <li><b>グラフをたどりきれないことがある</b>: RIG の論文の要旨も、まれに悪化した例があり、グラフを使った推論の質が引き続き重要な要因だとしています。論文の詳しい分析では、問いごとに悪化したのは1つのエージェント（Cursor）の240問中4問で、グラフを浅くしかたどらなかったことが原因とされています。4問とも、影響を受ける部品などを漏れなく挙げる、依存関係の質問でした</li>
+          <li><b>比べる相手に注意</b>: RIG の論文の比較の基準は、ふだんの道具（ファイルの検索など）は使えるが RIG を渡さないエージェントです。<code>grep</code> などの個別の道具と比べた実験ではありません。自分の環境で確かめる必要があります（筆者の見立て）</li>
           <li><b>グラフの鮮度</b>: コードが変わればグラフも作り直す必要がある。古いグラフは、誤った経路を自信を持って示しうる（筆者の見立て）</li>
           <li><b>推定の関係</b>: 推定で作ったエッジ（Graphify の INFERRED など）は、間違っている可能性がある（筆者の見立て）</li>
           <li><b>外部への送信</b>: Graphify では、ドキュメント・PDF・画像・動画の解析に LLM を使うため、社外秘の資料を入れるなら送信先を確かめる</li>
@@ -511,15 +512,15 @@ footer .wrap{padding-block:20px 40px;font-size:13px;line-height:1.8;color:var(--
      aria:'calcTotal と、その呼び出し元の createOrder・makeInvoice・checkoutPage・invoiceJob の5個に「渡す」の札が付いています'},
     {cls:'ok',tag:'グラフに向く',state:'is-give',badge:'渡す',nodes:['formatYen','makeInvoice','calcTotal','salesReport'],edges:['mf','tf','sf'],
      give:'formatYen と、それを呼ぶ3つの関数（10個のうち4個）',
-     why:'多くの場所から使われている中心の関数を見つける質問と、呼び出し元を順位づけする質問では、グラフを使う側が、31言語のうち19言語で、ファイルを読む側と同等以上でした（Codebase-Memory の論文）。',
+     why:'Codebase-Memory の論文は、多くの場所から使われている中心の関数を見つける質問を、グラフの得意なものに挙げています。この質問と、呼び出し元を順位づけする質問では、31言語のうち19言語で、ファイルを読む側と同等以上でした。',
      aria:'formatYen と、それを呼ぶ makeInvoice・calcTotal・salesReport の4個に「渡す」の札が付いています'},
     {cls:'cond',tag:'読む・検索するほうが向く',state:'is-read',badge:'読む',nodes:['calcTotal'],edges:[],
      give:'calcTotal のソースコード',
-     why:'Codebase-Memory の論文のグラフは、ソースの行そのものを保存していません。ソースの全文が要る質問では、31言語のうち16言語で、ファイルを読む側が勝ちました（Codebase-Memory の論文）。',
+     why:'Codebase-Memory の論文は、ソースの全文が要る質問では、ファイルを読む側が有利だとしています（31言語のうち16言語。残りの言語の結果の説明は、論文に見当たりません）。論文のグラフが、ソースの行そのものを保存していないためです。',
      aria:'calcTotal だけに「読む」の札が付いています'},
     {cls:'cond',tag:'読む・検索するほうが向く',state:'is-read',badge:'検索',nodes:ALL,edges:[],
      give:'全部のファイルを grep で検索して見つかった行',
-     why:'Codebase-Memory の論文のグラフは、ソースの行そのものを保存していません。呼び出している箇所を grep で漏れなく拾う質問では、31言語のうち10言語で、ファイルを読む側が勝ちました（Codebase-Memory の論文）。',
+     why:'Codebase-Memory の論文は、呼び出している箇所を grep で漏れなく拾う質問では、ファイルを読む側が有利だとしています（31言語のうち10言語。残りの言語の結果の説明は、論文に見当たりません）。論文のグラフが、ソースの行そのものを保存していないためです。',
      aria:'10個の全部に「検索」の札が付いています'}
   ];
   var btns=document.querySelectorAll('#lctrl [data-s]');
